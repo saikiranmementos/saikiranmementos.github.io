@@ -976,8 +976,12 @@ export async function createEngine(el, cb = {}) {
     await settled(); const bad = await texReady(content); if (bad) await new Promise(r => setTimeout(r, 1500));
     // copy each texture image to its own canvas so a shared/reused canvas can't change mid-export
     const swaps = []; const texs = new Set(); content.traverse(o => { (o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []).forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture) texs.add(v); } }); });
-    const mSw = []; content.traverse(o => { [].concat(o.material || []).forEach(m => { if (m && m.name === 'BasePaintedWood' && !mSw.some(x => x[0] === m)) { mSw.push([m, m.metalness, m.metalnessMap]); m.metalnessMap = null; m.metalness = 0.05; } }); });
-    swaps.push(...mSw.map(([m, mv, mm]) => [{ restore: () => { m.metalness = mv; m.metalnessMap = mm; } }, null]));
+    // painted base goes out as a plain painted colour (no grain/flake/roughness pictures): some GPUs sample those repeating
+    // pictures as black in other 3D viewers, which turned the whole base black in the gallery
+    const mSw = []; content.traverse(o => { [].concat(o.material || []).forEach(m => { if (m && m.name === 'BasePaintedWood' && !mSw.some(x => x[0] === m)) {
+      const k = { metalness: m.metalness, metalnessMap: m.metalnessMap, roughness: m.roughness, roughnessMap: m.roughnessMap, map: m.map, bumpMap: m.bumpMap, color: m.color.clone() };
+      mSw.push([m, k]); m.metalnessMap = m.roughnessMap = m.map = m.bumpMap = null; m.metalness = 0.05; m.roughness = 0.55; if (k.map) m.color.multiplyScalar(0.86); } }); });
+    swaps.push(...mSw.map(([m, k]) => [{ restore: () => { Object.assign(m, { metalness: k.metalness, metalnessMap: k.metalnessMap, roughness: k.roughness, roughnessMap: k.roughnessMap, map: k.map, bumpMap: k.bumpMap }); m.color.copy(k.color); m.needsUpdate = true; } }, null]));
     // other 3D viewers (the gallery, phones) can't use the Studio's depth bias, so stickers sitting a hair above their panel
     // flicker or vanish behind it (black panel): in the file they stand 1.2 mm proud of the panel instead
     content.traverse(o => { if (o.isMesh && /^(Sticker_|NameSticker$)/.test(o.name || '')) { o.translateZ(1.2); o.updateMatrixWorld(true); swaps.push([{ restore: () => { o.translateZ(-1.2); o.updateMatrixWorld(true); } }, null]); } });

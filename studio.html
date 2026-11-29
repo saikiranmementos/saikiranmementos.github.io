@@ -26,7 +26,8 @@
     button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ms-primary);outline-offset:2px}
     input[type=range]{height:16px}
     @keyframes msLoad{0%{left:-40%}100%{left:100%}}
-    @media (max-width: 819px){html,body{height:auto;overflow-x:hidden;overflow-y:auto}}
+    @media (max-width: 819px){html{height:auto;overflow-x:hidden;overflow-y:auto}body{height:auto;overflow:visible;overflow-x:clip}}
+    html.ms-mob{height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}html.ms-mob body{height:auto!important;overflow:visible!important;overflow-x:clip!important}
     @media (pointer: coarse){button[role=switch],button[aria-label^="Reset "]{position:relative} button[role=switch]::after,button[aria-label^="Reset "]::after,button[title="Remove area"]::after{content:"";position:absolute;inset:-12px} button[data-seg],button[data-chip]{min-height:40px}}
     ::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-thumb{background:var(--ms-field-2);border-radius:8px} ::-webkit-scrollbar-track{background:transparent}
   </style>
@@ -86,7 +87,8 @@
         </select>
       </div>
     </sc-if>
-    <div data-tour="nav" style="order:3; flex:{{ M.navFlex }}; position:{{ M.navPos }}; left:0; right:0; bottom:0; z-index:{{ M.navZ }}; box-shadow:{{ M.navShadow }}; background:var(--ms-panel); min-height:0; overflow-y:{{ M.navOY }}; overflow-x:{{ M.navOX }}; scrollbar-width:none; border-top:1px solid var(--ms-line); padding:{{ M.navPad }}">
+    <sc-if value="{{ mFocusBtn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ mPeekNav }}" aria-label="Show menu" title="Show menu" style="position:fixed; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:31; display:flex; align-items:center; gap:6px; height:40px; padding:0 14px; border:1px solid var(--ms-line); border-radius:999px; background:var(--ms-panel); color:var(--ms-text); font:inherit; font-size:13px; font-weight:600; box-shadow:0 6px 18px rgba(0,0,0,0.18); cursor:pointer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" style="stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>Menu</button></sc-if>
+<div data-tour="nav" style="order:3; flex:{{ M.navFlex }}; position:{{ M.navPos }}; transform:{{ M.navTf }}; transition:transform .25s ease; left:0; right:0; bottom:0; z-index:{{ M.navZ }}; box-shadow:{{ M.navShadow }}; background:var(--ms-panel); min-height:0; overflow-y:{{ M.navOY }}; overflow-x:{{ M.navOX }}; scrollbar-width:none; border-top:1px solid var(--ms-line); padding:{{ M.navPad }}">
       <sc-if value="{{ leftObjects }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex; flex-direction:{{ M.dir }}; gap:{{ M.navGap }}">
           <span style="display:{{ M.lbl }}; padding:6px 10px 4px; font-size:11px; color:var(--ms-muted)">Model</span>
@@ -1351,7 +1353,7 @@ const DEFAULT_META = {
 };
 const PLATE_RESET = 'memento3d.plateReset.v2';
 const DEFAULTS_RESET = 'memento3d.defaultsReset.v1';
-const APP_VERSION = '2026.11.29-11';
+const APP_VERSION = '2026.11.29-19';
 // adjustable options per section: what "Reset" restores (selections like base, backdrop, floor, plate image, watermark text are kept)
 const GROUPS = {
   base: ['baseFinish', 'baseColor', 'glitter', 'trimColor', 'stickerOn', 'stickerSides', 'stickerFill', 'nameOn', 'nameFont', 'nameInk', 'nameSize', 'upAxis', 'units', 'baseYaw'],
@@ -1530,6 +1532,16 @@ class Component extends DCLogic {
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', dark ? '#1e1e20' : '#ececec'));
   }
 
+  // phone: once the options are scrolled up to the 3D view, keep only the view and the options on screen —
+  // the title bar, the install note and the bottom menu step aside until the page is scrolled back to the top
+  mFocusCheck() {
+    if (!this.state.mobile) { if (this.state.mFocus || this.state.mPeek) this.setState({ mFocus: false, mPeek: false }); return; }
+    const v = document.querySelector('main[data-tour="view"]'), y = window.scrollY || 0;
+    if (v && !this.state.mFocus) this._mfAt = Math.max(40, v.getBoundingClientRect().top + y - 2);
+    const f = y > (this._mfAt || 120); this._mfY = y;
+    if (f !== !!this.state.mFocus) this.setState({ mFocus: f, mPeek: false });
+    else if (f && this.state.mPeek && y > (this._mfPeekY || 0) + 80) this.setState({ mPeek: false });
+  }
   async componentDidMount() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
@@ -1566,9 +1578,9 @@ class Component extends DCLogic {
     this.onInstalled = () => this.setState({ installVisible: false });
     window.addEventListener('beforeinstallprompt', this.onBip); window.addEventListener('appinstalled', this.onInstalled);
     const mode = () => { const w = window.innerWidth, h = window.innerHeight; if (w < 600 || (w < 820 && h <= w) || (h < 500 && w < 1000)) return 'mobile'; return w < 1200 && h > w ? 'tablet' : 'desk'; };
-    const apply = () => { const m = mode(); if ((m === 'mobile') !== !!this.state.mobile || (m === 'tablet') !== !!this.state.tablet) this.setState({ mobile: m === 'mobile', tablet: m === 'tablet' }); };
+    const apply = () => { const m = mode(); try { document.documentElement.classList.toggle('ms-mob', m === 'mobile'); } catch (e) {} if ((m === 'mobile') !== !!this.state.mobile || (m === 'tablet') !== !!this.state.tablet) this.setState({ mobile: m === 'mobile', tablet: m === 'tablet' }); };
     apply();
-    this.onResize = () => { apply(); this.measureTour(); };
+    this.onResize = () => { apply(); this.measureTour(); this.mFocusCheck(); };
     window.addEventListener('resize', this.onResize); window.addEventListener('scroll', this.onResize, { passive: true });
     this.mq = matchMedia('(max-width: 819px)'); this.onMq = () => this.onResize(); this.mq.addEventListener('change', this.onMq);
     this.rootRO = new ResizeObserver(() => this.onResize()); this.rootRO.observe(document.documentElement);
@@ -1950,19 +1962,19 @@ class Component extends DCLogic {
       toggleTheme: () => this.setState({ uiTheme: s.uiTheme === 'cad' ? 'studio' : 'cad' }),
       M: s.mobile
         ? { rootDisp: 'flex', rootOF: 'clip', rootGap: '0', pad: '0', panelDisp: 'contents', midDisp: 'contents', deskFlex: 'none', mobOnly: 'grid', hdrPad: '5px 8px', hdrLine: '1px solid var(--ms-line)', hdrBtn: '32px', navFlex: 'none', vRad: '0', lowPad: '4px 6px 0', barMax: '100%', barPad: '4px 6px', barRad: '12px', insFlex: 'none', insRad: '14px 14px 0 0', insHdrPad: '6px 10px 4px', thumb: '30px', navBtnPad: '6px 6px', navIco: '28px', aaLbl: 'none', barGap: '8px', carDisp: s.focus === 'backdrop' ? 'flex' : 'none', barDisp: s.focus === 'backdrop' ? 'none' : 'flex', deskBlock: 'none', lowGap: '4px',
-          rootH: 'auto', rootMinH: '100dvh', cols: 'minmax(0,1fr)', gap: '8px', padTop: (s.installVisible && s.tourStep == null) ? '76px' : '0', navOY: 'hidden', navOX: 'auto', navPad: '5px 6px calc(5px + env(safe-area-inset-bottom))', dir: 'row', navGap: '2px', lbl: 'none', midRows: 'auto auto auto', viewH: 'clamp(210px, 40dvh, 460px)',
-          rows: 'none', asRow: 'auto', asCol: 'auto', midRow: 'auto', midCol: 'auto', insRow: 'auto', insCol: 'auto', padBot: 'calc(64px + env(safe-area-inset-bottom))', insOF: 'visible', insHdrPos: 'sticky', insHdrTop: 'clamp(210px, 40dvh, 460px)', insHdrShadow: '0 1px 0 var(--ms-line)',
-          viewPos: 'sticky', viewZ: '5', navPos: 'fixed', navZ: '30', navShadow: '0 -6px 20px rgba(0,0,0,0.06)', navBtnDir: 'column', navBtnMin: '62px', navBtnGap: '3px', navFs: '11px', navAlign: 'center', mobFlex: s.mobile ? 'flex' : 'none', viewsInset: '8px', vOX: 'auto', vOY: 'hidden', vSB: 'none', sizePad: '6px 8px', sizeWrap: 'nowrap' }
+          rootH: 'auto', rootMinH: 'calc(100dvh + 220px)', cols: 'minmax(0,1fr)', gap: '8px', padTop: (s.installVisible && s.tourStep == null) ? '76px' : '0', navOY: 'hidden', navOX: 'auto', navPad: '5px 6px calc(5px + env(safe-area-inset-bottom))', dir: 'row', navGap: '2px', lbl: 'none', midRows: 'auto auto auto', viewH: s.mFocus ? 'clamp(150px, 40dvh, 460px)' : 'clamp(210px, 40dvh, 460px)',
+          rows: 'none', asRow: 'auto', asCol: 'auto', midRow: 'auto', midCol: 'auto', insRow: 'auto', insCol: 'auto', padBot: 'calc(64px + env(safe-area-inset-bottom))', insOF: 'visible', insHdrPos: 'sticky', insHdrTop: s.mFocus ? 'clamp(150px, 40dvh, 460px)' : 'clamp(210px, 40dvh, 460px)', insHdrShadow: '0 1px 0 var(--ms-line)',
+          viewPos: 'sticky', viewZ: '5', navTf: s.mFocus && !s.mPeek && s.tourStep == null ? 'translateY(110%)' : 'none', navPos: 'fixed', navZ: '30', navShadow: '0 -6px 20px rgba(0,0,0,0.06)', navBtnDir: 'column', navBtnMin: '62px', navBtnGap: '3px', navFs: '11px', navAlign: 'center', mobFlex: s.mobile ? 'flex' : 'none', viewsInset: '8px', vOX: 'auto', vOY: 'hidden', vSB: 'none', sizePad: '6px 8px', sizeWrap: 'nowrap' }
         : { rootDisp: 'grid', rootOF: 'visible', rootGap: '12px', pad: '12px', panelDisp: 'flex', midDisp: 'grid', deskFlex: 'flex', mobOnly: 'none', hdrPad: '16px 16px 8px', hdrLine: '0', hdrBtn: '30px', thumb: '44px', navBtnPad: '8px 10px', navIco: '26px', aaLbl: 'inline', barGap: '12px', navFlex: '1', vRad: '18px', lowPad: '0', barMax: '640px', barPad: '10px', barRad: '16px', insFlex: 'initial', insRad: '18px', insHdrPad: '14px 14px 10px', carDisp: s.tablet && s.focus !== 'backdrop' ? 'none' : 'flex', barDisp: s.tablet && s.focus === 'backdrop' ? 'none' : 'flex', deskBlock: 'block', lowGap: '10px',
           rootH: '100vh', rootMinH: '0', padTop: (s.installVisible && s.tourStep == null) ? '80px' : '12px', cols: s.tablet ? 'clamp(210px, 30vw, 270px) minmax(0,1fr)' : 'clamp(196px, 22vw, 248px) minmax(0,1fr) clamp(244px, 26vw, 304px)',
           rows: s.tablet ? 'minmax(0,52fr) minmax(0,48fr)' : 'none', asRow: s.tablet ? '2' : 'auto', asCol: s.tablet ? '1' : 'auto', midRow: s.tablet ? '1' : 'auto', midCol: s.tablet ? '1 / -1' : 'auto', insRow: s.tablet ? '2' : 'auto', insCol: s.tablet ? '2' : 'auto',
-          padBot: '12px', insOF: 'hidden', insHdrPos: 'static', insHdrTop: 'auto', insHdrShadow: 'none', viewPos: 'relative', viewZ: 'auto', navPos: 'static', navZ: 'auto', navShadow: 'none', navBtnDir: 'row', navBtnMin: '0', navBtnGap: '10px', navFs: s.tablet ? '14px' : '13px', navAlign: 'left', gap: '12px', navOY: 'auto', navOX: 'hidden', navPad: '10px 8px', dir: 'column', navGap: '2px', lbl: 'block', midRows: 'auto minmax(0,1fr) auto', viewH: 'auto', mobFlex: s.mobile ? 'flex' : 'none', viewsInset: '12px', vOX: 'hidden', vOY: 'auto', vSB: 'thin', sizePad: '10px 14px 12px', sizeWrap: 'wrap' },
+          navTf: 'none', padBot: '12px', insOF: 'hidden', insHdrPos: 'static', insHdrTop: 'auto', insHdrShadow: 'none', viewPos: 'relative', viewZ: 'auto', navPos: 'static', navZ: 'auto', navShadow: 'none', navBtnDir: 'row', navBtnMin: '0', navBtnGap: '10px', navFs: s.tablet ? '14px' : '13px', navAlign: 'left', gap: '12px', navOY: 'auto', navOX: 'hidden', navPad: '10px 8px', dir: 'column', navGap: '2px', lbl: 'block', midRows: 'auto minmax(0,1fr) auto', viewH: 'auto', mobFlex: s.mobile ? 'flex' : 'none', viewsInset: '12px', vOX: 'hidden', vOY: 'auto', vSB: 'thin', sizePad: '10px 14px 12px', sizeWrap: 'wrap' },
       hintText: s.mobile ? 'Drag to orbit · pinch to zoom' : 'Drag to orbit · scroll to zoom · drop files',
-      showInstall: !!s.installVisible && s.tourStep == null, canInstall: !!s.canInstall,
+      showInstall: !!s.installVisible && s.tourStep == null && !s.mFocus, canInstall: !!s.canInstall,
       installText: s.canInstall ? 'Full screen, faster to open, works offline.' : s.installIos ? 'Tap the Share button, then \u201cAdd to Home Screen\u201d.' : 'Open the browser menu (\u22ee) and tap \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.',
       doInstall: async () => { if (!this.bip) return; this.bip.prompt(); const r = await this.bip.userChoice.catch(() => null); this.bip = null; this.setState({ canInstall: false, installVisible: !(r && r.outcome === 'accepted') }); },
       hideInstall: () => { try { localStorage.setItem('memento3d.install.dismissed', '1'); } catch (e) {} this.setState({ installVisible: false }); },
-      tourOn: s.tourStep != null, tour: this.tourVals() || {}, startTour: () => this.startTour(), endTour: () => this.endTour(),
+      mFocusBtn: !!(s.mobile && s.mFocus && !s.mPeek && s.tourStep == null), mPeekNav: () => { this._mfPeekY = window.scrollY || 0; this.setState({ mPeek: true }); }, tourOn: s.tourStep != null, tour: this.tourVals() || {}, startTour: () => this.startTour(), endTour: () => this.endTour(),
       tourNext: () => this.tourGo(1), tourBack: () => this.tourGo(-1),
       openSettings: () => this.setState({ showSettings: true }), closeSettings: () => this.setState({ showSettings: false }), stop: e => e.stopPropagation(),
       setStudio: () => this.setState({ uiTheme: 'studio' }), setCad: () => this.setState({ uiTheme: 'cad' }),

@@ -263,6 +263,11 @@
       <div style="display:{{ M.carDisp }}; align-items:center; gap:6px; width:100%; max-width:640px; min-width:0">
         <button onClick="{{ carPrev }}" title="Previous" style="width:28px; height:28px; flex:none; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--ms-text); cursor:pointer" style-hover="background:var(--ms-panel)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></button>
         <div ref="{{ carRef }}" style="flex:1; min-width:0; display:flex; gap:8px; overflow-x:auto; scroll-behavior:smooth; padding:3px; scrollbar-width:none">
+          <sc-for list="{{ emptyBg }}" as="g" hint-placeholder-count="1">
+            <button onClick="{{ g.onClick }}" title="{{ g.name }} (default)" style="flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ g.border }}">
+              <span style="display:block; width:100%; height:100%; border-radius:10px; background:{{ g.css }}"></span>
+            </button>
+          </sc-for>
           <sc-for list="{{ suggested }}" as="g" hint-placeholder-count="4">
             <button onClick="{{ g.onClick }}" title="{{ g.name }} · suits this plate" style="position:relative; flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ g.border }}">
               <span style="display:block; width:100%; height:100%; border-radius:10px; background:{{ g.css }}"></span>
@@ -270,24 +275,23 @@
             </button>
           </sc-for>
           <span style="flex:none; width:1px; margin:8px 2px; background:var(--ms-field-2)"></span>
-          <sc-for list="{{ backdrops }}" as="g" hint-placeholder-count="10">
-            <button onClick="{{ g.onClick }}" title="{{ g.name }}" style="position:relative; flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ g.border }}">
-              <span style="display:block; width:100%; height:100%; border-radius:10px; background:{{ g.css }}"></span>
-              <span role="button" title="Delete this background" aria-label="Delete background" onClick="{{ g.del }}" style="position:absolute; top:2px; right:2px; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:var(--ms-text); color:var(--ms-panel); box-shadow:0 0 0 1.5px var(--ms-panel); opacity:.85; cursor:pointer"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span>
-            </button>
-          </sc-for>
-          <sc-if value="{{ hasBgImage }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ useBgImage }}" title="Your backdrop photo" style="position:relative; flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ customBorder }}">
-              <span style="display:block; width:100%; height:100%; border-radius:10px; background:var(--ms-field); background-image:{{ bgImageCss }}; background-size:cover; background-position:center"></span>
-              <span role="button" title="Delete your backdrop photo" aria-label="Delete your backdrop photo" onClick="{{ delBgImage }}" style="position:absolute; top:2px; right:2px; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:var(--ms-text); color:var(--ms-panel); box-shadow:0 0 0 1.5px var(--ms-panel); opacity:.85; cursor:pointer"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span>
-            </button>
-          </sc-if>
           <button onClick="{{ pickBgImage }}" title="Your own backdrop photo" style="flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px dashed {{ customBorder }}; color:var(--ms-muted); display:grid; place-items:center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
           </button>
-          <sc-if value="{{ bgHiddenN }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ bgRestore }}" title="{{ bgRestoreTip }}" style="flex:none; height:62px; padding:0 10px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px dashed var(--ms-field-2); color:var(--ms-muted); font:inherit; font-size:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>{{ bgRestoreLbl }}</button>
-          </sc-if>
+          <sc-for list="{{ customBgs }}" as="g" hint-placeholder-count="0">
+            <button onClick="{{ g.onClick }}" title="Your backdrop photo" style="position:relative; flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ g.border }}">
+              <span style="display:block; width:100%; height:100%; border-radius:10px; background:var(--ms-field); background-image:{{ g.css }}; background-size:cover; background-position:center"></span>
+              <span role="button" title="Delete this background" aria-label="Delete background" onClick="{{ g.del }}" style="position:absolute; top:2px; right:2px; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:var(--ms-text); color:var(--ms-panel); box-shadow:0 0 0 1.5px var(--ms-panel); opacity:.85; cursor:pointer"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span>
+            </button>
+          </sc-for>
+          <sc-for list="{{ backdrops }}" as="g" hint-placeholder-count="10">
+            <button onClick="{{ g.onClick }}" title="{{ g.name }}" style="position:relative; flex:none; width:62px; height:62px; padding:3px; border-radius:14px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ g.border }}">
+              <span style="display:block; width:100%; height:100%; border-radius:10px; background:{{ g.css }}"></span>
+              <sc-if value="{{ g.canDel }}" hint-placeholder-val="{{ true }}"><span role="button" title="Delete this background" aria-label="Delete background" onClick="{{ g.del }}" style="position:absolute; top:2px; right:2px; width:18px; height:18px; display:grid; place-items:center; border-radius:50%; background:var(--ms-text); color:var(--ms-panel); box-shadow:0 0 0 1.5px var(--ms-panel); opacity:.85; cursor:pointer"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></sc-if>
+            </button>
+          </sc-for>
+
+
         </div>
         <button onClick="{{ carNext }}" title="Next" style="width:28px; height:28px; flex:none; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--ms-text); cursor:pointer" style-hover="background:var(--ms-panel)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></button>
         <input type="file" accept="image/*" ref="{{ bgInput }}" onChange="{{ onBgFile }}" style="display:none">
@@ -733,10 +737,9 @@
                 <sc-for list="{{ floors }}" as="f" hint-placeholder-count="10">
                   <button onClick="{{ f.onClick }}" title="{{ f.name }}" style="position:relative; aspect-ratio:1; padding:2px; border-radius:10px; cursor:pointer; background:var(--ms-panel); border:1.5px solid {{ f.border }}"><span style="display:block; width:100%; height:100%; border-radius:7px; background:{{ f.css }}"></span><sc-if value="{{ f.canDel }}" hint-placeholder-val="{{ true }}"><span role="button" title="Delete this floor" aria-label="Delete floor" onClick="{{ f.del }}" style="position:absolute; top:2px; right:2px; width:16px; height:16px; display:grid; place-items:center; border-radius:50%; background:var(--ms-text); color:var(--ms-panel); box-shadow:0 0 0 1.5px var(--ms-panel); opacity:.85; cursor:pointer"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></sc-if></button>
                 </sc-for>
+                <button onClick="{{ pickFloorImg }}" title="Add your own floor photo" style="aspect-ratio:1; padding:2px; border-radius:10px; cursor:pointer; background:var(--ms-panel); border:1.5px dashed var(--ms-field-2); color:var(--ms-muted); display:grid; place-items:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+                <input type="file" accept="image/*" ref="{{ floorInput }}" onChange="{{ onFloorFile }}" style="display:none">
               </div>
-              <sc-if value="{{ floorHiddenN }}" hint-placeholder-val="{{ false }}">
-                <button onClick="{{ floorRestore }}" title="Bring back the floors you deleted" style="align-self:flex-start; display:flex; align-items:center; gap:6px; padding:6px 10px; border:1.5px dashed var(--ms-field-2); border-radius:9px; background:transparent; color:var(--ms-muted); font:inherit; font-size:12px; cursor:pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>{{ floorRestoreLbl }}</button>
-              </sc-if>
               <sc-if value="{{ hasFloor }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex; align-items:center; gap:8px">
                   <span style="flex:1; font-size:12px; font-weight:600">Floor adjust</span>
@@ -1348,7 +1351,7 @@ const DEFAULT_META = {
 };
 const PLATE_RESET = 'memento3d.plateReset.v2';
 const DEFAULTS_RESET = 'memento3d.defaultsReset.v1';
-const APP_VERSION = '2026.11.28-19';
+const APP_VERSION = '2026.11.29-10';
 // adjustable options per section: what "Reset" restores (selections like base, backdrop, floor, plate image, watermark text are kept)
 const GROUPS = {
   base: ['baseFinish', 'baseColor', 'glitter', 'trimColor', 'stickerOn', 'stickerSides', 'stickerFill', 'nameOn', 'nameFont', 'nameInk', 'nameSize', 'upAxis', 'units', 'baseYaw'],
@@ -1507,7 +1510,7 @@ const zonePts = r => Array.isArray(r) ? [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0
 const res = p => { const r = window.__resources; return (r && r['r_' + p.replace(/[^a-z0-9]/gi, '_')]) || p; };
 
 class Component extends DCLogic {
-  viewRef = React.createRef(); baseInput = React.createRef(); plateInput = React.createRef(); bgInput = React.createRef(); stickerInput = React.createRef(); nameInput = React.createRef(); carRef = React.createRef();
+  viewRef = React.createRef(); baseInput = React.createRef(); plateInput = React.createRef(); bgInput = React.createRef(); floorInput = React.createRef(); stickerInput = React.createRef(); nameInput = React.createRef(); carRef = React.createRef();
   state = { ...DEF, status: 'Loading 3D engine…', libBases: [], baseInfo: null, preview: null, edgeAuto: '#ffffff', plateName: '', plateFileDpi: 0, platePx: null, plateSize: null, backgrounds: [], floorHidden: (() => { try { return JSON.parse(localStorage.getItem('memento3d.floorHidden') || '[]'); } catch (e) { return []; } })(), bgHidden: (() => { try { return JSON.parse(localStorage.getItem('memento3d.bgHidden') || '[]'); } catch (e) { return []; } })(), hasBgImage: false,
     showSettings: false, plateAspect: 2 / 3, draft: null, variants: {}, baseOpen: false, settingsTab: 'appearance', leftTab: 'objects', insTab: 'design', focus: 'base',
     open: { base: true, plate: false, sheet: false, place: false, finish: false, light: false, backdrop: true, privacy: false, export: false } };
@@ -1604,8 +1607,11 @@ class Component extends DCLogic {
       if (!saved || reset) this.freshPlate = true;
       if (last && last.blob) await this.engine.loadPlate(last.blob, last.name);
       else if (this.engine.clearPlate) this.engine.clearPlate(); else { await this.engine.loadPlate(await blankPlate(), 'Blank plate'); }
-      const bgimg = await mod.lib.getKV('bgimg').catch(() => null);
-      if (bgimg) { await this.engine.setBgImage(bgimg); try { this._bgImgUrl = URL.createObjectURL(bgimg); } catch (e) {} this.setState({ hasBgImage: true }); }
+      let bgs = await mod.lib.getKV('bgimgs').catch(() => null); const bgimg = await mod.lib.getKV('bgimg').catch(() => null);
+      if (!Array.isArray(bgs)) bgs = []; if (bgimg && !bgs.length) { bgs = [{ id: 'c0', blob: bgimg }]; await mod.lib.setKV('bgimgs', bgs).catch(() => {}); }
+      const cb = bgs.filter(x => x && x.blob).map(x => ({ ...x, url: URL.createObjectURL(x.blob) }));
+      if (cb.length) { await this.engine.setBgImage(cb[0].blob); this.setState({ customBgs: cb, curCustom: cb[0].id, hasBgImage: true }); }
+      const fls = await mod.lib.getKV('floorimgs').catch(() => null); if (Array.isArray(fls) && fls.length) { this._cfl = fls.filter(x => x && x.blob).map(x => ({ ...x, url: URL.createObjectURL(x.blob) })); this.setState({ floors: this.engine.setCustomFloors(this._cfl) }); }
       const stimg = await mod.lib.getKV('stickerimg').catch(() => null);
       if (stimg) { await this.engine.setSticker(stimg); this.setState({ hasSticker: true }); }
       const nmimg = await mod.lib.getKV('nameimg').catch(() => null);
@@ -1722,6 +1728,11 @@ class Component extends DCLogic {
     const q = this._pts; if (!q || !d || !(d.w > 0)) return; if (Date.now() - q.at > 20000 || q.n > 3) { this._pts = null; return; }
     const cur = Math.max(d.w, d.h); if (Math.abs(cur - q.mm) / q.mm < 0.01) { this._pts = null; setTimeout(() => { if (this.engine && this.engine.view) { this.engine.view('front'); this.setState({ curView: 'front' }); } }, 250); return; }
     q.n++; const dpi = Math.max(50, Math.min(1200, Math.round(this.state.dpi * cur / q.mm * 10) / 10)); this.setState({ dpi });
+  }
+  async delFloorImg(id) {
+    const c = (this._cfl || []).find(x => x.id === id), list = (this._cfl || []).filter(x => x.id !== id); this._cfl = list; if (c) setTimeout(() => URL.revokeObjectURL(c.url), 1000);
+    await this.mod.lib.setKV('floorimgs', list.map(x => ({ id: x.id, blob: x.blob }))).catch(() => {}); const fl = this.engine.setCustomFloors(list);
+    this.setState(x => ({ floors: fl, ...(x.floor === id ? { floor: 'none' } : {}) }));
   }
   async takeJob() {
     let j = null; try { j = JSON.parse(localStorage.getItem('sk_render_job') || 'null'); } catch (e) {}
@@ -1927,7 +1938,7 @@ class Component extends DCLogic {
     };
     const curB = all.find(x => x.id === s.baseId) || all[0] || { id: '', name: 'No base', meta: 'Upload a base in Base variants' }, curM = this.metaFor(curB);
     return {
-      viewRef: this.viewRef, baseInput: this.baseInput, plateInput: this.plateInput, bgInput: this.bgInput, carRef: this.carRef,
+      viewRef: this.viewRef, baseInput: this.baseInput, plateInput: this.plateInput, bgInput: this.bgInput, floorInput: this.floorInput, carRef: this.carRef,
       status: s.status, hasStatus: !!s.status,
       showLoader: !s.booted || /^(Loading|Cutting|Reading|Exporting)/.test(s.status || ''),
       hasStatusPill: !!s.status && s.booted && !/^(Loading|Cutting|Reading|Exporting)/.test(s.status || ''),
@@ -2119,13 +2130,11 @@ class Component extends DCLogic {
 
       bgName: curBg ? curBg.name : '',
       bgSliders: [this.slider('bgScale', 'Size', 25, 800, 1, '%'), this.slider('bgBlur', 'Soft focus', 0, 20, 0.5, ' px'), this.slider('bgX', 'Left / right', -50, 50, 0.5, '%'), this.slider('bgY', 'Up / down', -50, 50, 0.5, '%')],
-      floors: (s.floors || []).filter(f => !(s.floorHidden || []).includes(f.id)).map(f => ({ name: f.name, canDel: f.id !== 'none',
-        del: e => { e.stopPropagation(); const hid = [...new Set([...(this.state.floorHidden || []), f.id])]; try { localStorage.setItem('memento3d.floorHidden', JSON.stringify(hid)); } catch (er) {} this.setState(x => ({ floorHidden: hid, ...(x.floor === f.id ? { floor: 'none' } : {}) })); }, css: f.thumb ? `center / cover url("${f.thumb}")` : 'repeating-linear-gradient(45deg, var(--ms-field) 0 6px, var(--ms-field-2) 6px 12px)',
+      floors: [...(s.floors || []).filter(f => f.id === 'none'), ...(s.floors || []).filter(f => /^cf/.test(f.id)).reverse(), ...(s.floors || []).filter(f => f.id !== 'none' && !/^cf/.test(f.id))].filter(f => !(s.floorHidden || []).includes(f.id)).map(f => ({ name: f.name, canDel: f.id !== 'none',
+        del: e => { e.stopPropagation(); if (/^cf/.test(f.id)) return this.delFloorImg(f.id); const hid = [...new Set([...(this.state.floorHidden || []), f.id])]; try { localStorage.setItem('memento3d.floorHidden', JSON.stringify(hid)); } catch (er) {} this.setState(x => ({ floorHidden: hid, ...(x.floor === f.id ? { floor: 'none' } : {}) })); }, css: f.thumb ? `center / cover url("${f.thumb}")` : 'repeating-linear-gradient(45deg, var(--ms-field) 0 6px, var(--ms-field-2) 6px 12px)',
         border: s.floor === f.id ? 'var(--ms-primary)' : 'transparent', onClick: () => this.setState({ floor: f.id, viewMode: 'studio' }) })),
       floorName: ((s.floors || []).find(f => f.id === s.floor) || { name: 'No floor' }).name,
       hasFloor: s.floor !== 'none',
-      floorHiddenN: (s.floorHidden || []).length > 0, floorRestoreLbl: `Restore ${(s.floorHidden || []).length} deleted floor${(s.floorHidden || []).length === 1 ? '' : 's'}`,
-      floorRestore: () => { try { localStorage.removeItem('memento3d.floorHidden'); } catch (er) {} this.setState({ floorHidden: [] }); },
       floorSliders: [this.slider('floorScale', 'Grain size', 10, 1000, 1, '%'), this.slider('floorDepth', 'Depth', 3, 80, 0.5, '×'), this.slider('floorTone', 'Brightness', 40, 130, 1, '%'), this.slider('floorFade', 'Edge softness', 0, 90, 0.5, '%'), this.slider('floorX', 'Left / right', -50, 50, 0.5, '%'), this.slider('floorY', 'Up / down', -50, 50, 0.5, '%')],
       bgSmaller: () => this.setState(t => ({ bgScale: Math.max(25, Math.round((t.bgScale || 100) / 1.15)) })),
       bgBigger: () => this.setState(t => ({ bgScale: Math.min(800, Math.round((t.bgScale || 100) * 1.15)) })),
@@ -2317,20 +2326,28 @@ class Component extends DCLogic {
         this.setState({ savedViews: [...list, { id: 'v' + Date.now().toString(36), name: 'View ' + n, ...cur }], pkgViews: [...(this.state.pkgViews || [])], curView: null, curSaved: i, ...(rename === true ? { viewMenu: true, renIdx: i, renDraft: 'View ' + n } : {}) });
       },
       viewBg: s.bg === 'transparent' && s.viewMode !== 'cad' ? 'repeating-conic-gradient(#d9d9d9 0% 25%, #f5f5f5 0% 50%) 50% / 16px 16px' : 'var(--ms-panel)',
-      backdrops: s.backgrounds.filter(b => !(s.bgHidden || []).includes(b.id)).map(b => ({ name: b.name, css: b.css, border: s.bg === b.id ? 'var(--ms-primary)' : 'transparent', onClick: () => this.setState({ bg: b.id, viewMode: 'studio' }),
-        del: e => { e.stopPropagation(); const hid = [...new Set([...(this.state.bgHidden || []), b.id])], left = this.state.backgrounds.filter(x => !hid.includes(x.id)); if (!left.length) return; try { localStorage.setItem('memento3d.bgHidden', JSON.stringify(hid)); } catch (er) {} this.setState(x => ({ bgHidden: hid, ...(x.bg === b.id ? { bg: left[0].id } : {}) })); } })),
-      bgHiddenN: (s.bgHidden || []).length > 0, bgRestoreLbl: `Restore ${(s.bgHidden || []).length}`, bgRestoreTip: 'Bring back the backgrounds you deleted',
-      bgRestore: () => { try { localStorage.removeItem('memento3d.bgHidden'); } catch (er) {} this.setState({ bgHidden: [] }); },
-      useBgImage: () => this.setState({ bg: 'custom', viewMode: 'studio' }), bgImageCss: this._bgImgUrl ? `url("${this._bgImgUrl}")` : 'none',
-      delBgImage: async e => { e.stopPropagation(); await this.mod.lib.setKV('bgimg', null).catch(() => {}); if (this._bgImgUrl) { URL.revokeObjectURL(this._bgImgUrl); this._bgImgUrl = ''; }
-        const left = this.state.backgrounds.filter(x => !(this.state.bgHidden || []).includes(x.id)); this.setState(x => ({ hasBgImage: false, ...(x.bg === 'custom' ? { bg: (left[0] || {}).id || 'studio' } : {}) })); },
-      suggested: (this.mod && s.plateStats ? this.mod.suggestBackdrops(s.plateStats, 8) : []).filter(id => !(s.bgHidden || []).includes(id)).slice(0, 4).map(id => s.backgrounds.find(b => b.id === id)).filter(Boolean).map(b => ({
+      // the empty (transparent) backdrop always stays; the rest can be deleted for good, your own photos too
+      emptyBg: s.backgrounds.filter(b => b.id === 'transparent').map(b => ({ name: b.name, css: b.css, border: s.bg === b.id ? 'var(--ms-primary)' : 'transparent', onClick: () => this.setState({ bg: b.id, viewMode: 'studio' }) })),
+      backdrops: s.backgrounds.filter(b => b.id !== 'transparent' && !(s.bgHidden || []).includes(b.id)).map(b => ({ name: b.name, css: b.css, border: s.bg === b.id ? 'var(--ms-primary)' : 'transparent', canDel: b.id !== 'transparent', onClick: () => this.setState({ bg: b.id, viewMode: 'studio' }),
+        del: e => { e.stopPropagation(); if (b.id === 'transparent') return; const hid = [...new Set([...(this.state.bgHidden || []), b.id])]; try { localStorage.setItem('memento3d.bgHidden', JSON.stringify(hid)); } catch (er) {} this.setState(x => ({ bgHidden: hid, ...(x.bg === b.id ? { bg: 'transparent' } : {}) })); } })),
+      customBgs: (s.customBgs || []).map(c => ({ css: `url("${c.url}")`, border: s.bg === 'custom' && s.curCustom === c.id ? 'var(--ms-primary)' : 'transparent',
+        onClick: async () => { await this.engine.setBgImage(c.blob); this.setState({ bg: 'custom', curCustom: c.id, viewMode: 'studio' }); },
+        del: async e => { e.stopPropagation(); const left = (this.state.customBgs || []).filter(x => x.id !== c.id); URL.revokeObjectURL(c.url);
+          await this.mod.lib.setKV('bgimgs', left.map(x => ({ id: x.id, blob: x.blob }))).catch(() => {}); await this.mod.lib.setKV('bgimg', null).catch(() => {});
+          this.setState(x => ({ customBgs: left, hasBgImage: left.length > 0, ...(x.bg === 'custom' && x.curCustom === c.id ? { bg: 'transparent', curCustom: '' } : {}) })); } })),
+      suggested: (this.mod && s.plateStats ? this.mod.suggestBackdrops(s.plateStats, 8) : []).filter(id => id !== 'transparent' && !(s.bgHidden || []).includes(id)).slice(0, 4).map(id => s.backgrounds.find(b => b.id === id)).filter(Boolean).map(b => ({
         name: b.name, css: b.css, border: s.bg === b.id ? 'var(--ms-primary)' : 'transparent', onClick: () => this.setState({ bg: b.id, viewMode: 'studio' }),
       })),
       useSuggested: () => { if (this.mod && s.plateStats) { const best = this.mod.suggestBackdrops(s.plateStats, 1)[0]; if (best) this.setState({ bg: best, viewMode: 'studio' }); } },
       customBorder: s.bg === 'custom' ? 'var(--ms-primary)' : 'var(--ms-field-2)',
+      pickFloorImg: () => this.floorInput.current && this.floorInput.current.click(),
+      onFloorFile: async e => { const f0 = e.target.files[0]; e.target.value = ''; if (!f0) return; const id = 'cf' + Date.now(), list = [...(this._cfl || []), { id, blob: f0, url: URL.createObjectURL(f0) }];
+        this._cfl = list; await this.mod.lib.setKV('floorimgs', list.map(x => ({ id: x.id, blob: x.blob }))).catch(() => {}); const fl = this.engine.setCustomFloors(list); this.setState({ floors: fl, floor: id, viewMode: 'studio' }); },
       pickBgImage: () => { this.bgInput.current && this.bgInput.current.click(); },
       onBgFile: async e => {
+        const f0 = e.target.files[0]; if (f0) { e.target.value = ''; const id = 'c' + Date.now(), list = [{ id, blob: f0, url: URL.createObjectURL(f0) }, ...(this.state.customBgs || [])];
+          await this.mod.lib.setKV('bgimgs', list.map(x => ({ id: x.id, blob: x.blob }))).catch(() => {}); await this.engine.setBgImage(f0);
+          this.setState({ customBgs: list, hasBgImage: true, bg: 'custom', curCustom: id, viewMode: 'studio' }); if (this.carRef && this.carRef.current) this.carRef.current.scrollLeft = 0; return; }
         const f = e.target.files[0]; e.target.value = ''; if (!f) return;
         await this.mod.lib.setKV('bgimg', f).catch(() => {});
         await this.engine.setBgImage(f); if (this._bgImgUrl) URL.revokeObjectURL(this._bgImgUrl); this._bgImgUrl = URL.createObjectURL(f); this.setState({ hasBgImage: true, bg: 'custom', viewMode: 'studio' });

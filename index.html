@@ -1065,7 +1065,7 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
               <tbody>
                 <sc-for list="{{ ordersView }}" as="o" hint-placeholder-count="8">
                   <tr onClick="{{ o.open }}" style="cursor:pointer">
-                    <td style="padding:12px 8px;font-weight:700">{{ o.code }}</td>
+                    <td style="padding:12px 8px;font-weight:700;white-space:nowrap">{{ o.code }}</td>
                     <td style="padding:12px 8px"><div style="font-weight:600">{{ o.cust }}</div><div style="font-size:12px;color:var(--color-neutral-600)">{{ o.phone }}</div></td>
                     <td style="padding:12px 8px">{{ o.item }}<div style="font-size:12px;color:var(--color-neutral-600)">{{ o.size }} · {{ L.qty }} {{ o.qty }}</div></td>
                     <td style="padding:12px 8px"><span style="{{ o.dueStyle }}">{{ o.dueLabel }}</span></td>
@@ -1251,7 +1251,7 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;align-items:start">
             <sc-for list="{{ gv.models }}" as="m" hint-placeholder-count="8">
               <div style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;min-width:0;overflow:hidden;transition:box-shadow .15s" style-hover="box-shadow:var(--shadow-md)">
-                <button onClick="{{ m.open }}" aria-label="{{ m.name }}" style="position:relative;display:block;width:100%;aspect-ratio:4 / 3;border:0;padding:0;background:var(--color-neutral-100);overflow:hidden;cursor:zoom-in">
+                <button onClick="{{ m.open }}" aria-label="{{ m.name }}" style="position:relative;display:block;width:100%;aspect-ratio:4 / 3;border:0;padding:0;background:var(--color-neutral-100);overflow:hidden;cursor:pointer">
                   <div role="img" aria-label="{{ m.id }}" style="{{ m.imgStyle }}"></div>
                   <span style="position:absolute;left:5px;top:5px;font-family:ui-monospace,Consolas,monospace;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:4px;background:rgba(32,30,29,.85);color:#fff">{{ m.id }}</span>
                   <sc-if value="{{ m.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:5px;top:5px;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px;background:#fff;color:var(--color-accent-800);box-shadow:0 1px 3px rgba(0,0,0,.2)">{{ m.badge }}</span></sc-if>
@@ -1458,12 +1458,12 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
       </sc-if>
       <sc-if value="{{ sec.payments }}" hint-placeholder-val="{{ false }}">
         <div data-screen-label="Payments" style="display:flex;flex-direction:column;gap:20px">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:clamp(10px,2vw,16px)">
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.2vw,14px)">
             <sc-for list="{{ payKpis }}" as="k" hint-placeholder-count="4">
-              <div style="display:flex;flex-direction:column;gap:8px;padding:18px 20px;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;box-shadow:var(--shadow-sm)">
-                <span style="font-size:13px;font-weight:600;color:var(--color-neutral-700)">{{ k.label }}</span>
-                <span style="font-size:28px;font-weight:800;line-height:1;letter-spacing:-0.02em">{{ k.value }}</span>
-                <span style="font-size:12.5px;color:var(--color-neutral-600)">{{ k.note }}</span>
+              <div style="min-width:0;display:flex;flex-direction:column;gap:clamp(3px,0.8vw,8px);padding:clamp(8px,1.6vw,18px) clamp(6px,1.6vw,20px);background:var(--color-surface);border:1px solid var(--color-divider);border-radius:clamp(10px,1.4vw,14px);box-shadow:var(--shadow-sm)">
+                <span style="font-size:clamp(10px,1.1vw,13px);font-weight:600;color:var(--color-neutral-700);line-height:1.25;overflow-wrap:anywhere">{{ k.label }}</span>
+                <span style="font-size:clamp(14px,2.3vw,28px);font-weight:800;line-height:1;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ k.value }}</span>
+                <span style="font-size:clamp(9.5px,1vw,12.5px);color:var(--color-neutral-600);line-height:1.3;overflow-wrap:anywhere">{{ k.note }}</span>
               </div>
             </sc-for>
           </div>
@@ -2259,7 +2259,7 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
         <div style="{{ gm.track }}">
           <sc-for list="{{ gm.slides }}" as="sl" hint-placeholder-count="1">
             <div style="position:relative;flex:0 0 100%;height:100%;min-width:0">
-              <sc-if value="{{ sl.isImg }}" hint-placeholder-val="{{ true }}"><button onClick="{{ sl.open }}" aria-label="{{ sl.tag }}" style="position:absolute;inset:6px 6px 30px;border:0;padding:0;background:transparent;cursor:zoom-in"><div role="img" aria-label="{{ sl.tag }}" style="{{ sl.style }}" draggable="false"></div></button></sc-if>
+              <sc-if value="{{ sl.isImg }}" hint-placeholder-val="{{ true }}"><button onClick="{{ sl.open }}" aria-label="{{ sl.tag }}" style="position:absolute;inset:6px 6px 30px;border:0;padding:0;background:transparent;cursor:pointer"><div role="img" aria-label="{{ sl.tag }}" style="{{ sl.style }}" draggable="false"></div></button></sc-if>
               <sc-if value="{{ sl.is3d }}" hint-placeholder-val="{{ false }}"><model-viewer src="{{ sl.src }}" alt="{{ sl.tag }}" camera-controls="" auto-rotate="" shadow-intensity="1" interaction-prompt="none" touch-action="none" loading="eager" style="position:absolute;inset:0 0 36px 0;width:100%;height:calc(100% - 36px);display:block;background:transparent;--poster-color:transparent;touch-action:none"></model-viewer></sc-if>
               <sc-if value="{{ sl.isFile }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0 0 36px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;color:var(--color-neutral-700)"><div style="font-size:14px;font-weight:700;overflow-wrap:anywhere">{{ sl.name }}</div><div style="font-size:12.5px;max-width:240px;text-wrap:pretty">{{ sl.note }}</div><sc-if value="{{ sl.canDl }}" hint-placeholder-val="{{ false }}"><a href="{{ sl.src }}" download="{{ sl.name }}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--color-accent);color:#fff;font-size:13px;font-weight:700;text-decoration:none">{{ sl.dl }}</a></sc-if></div></sc-if>
             </div>
@@ -2322,7 +2322,7 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
             <div style="{{ gm.track }}">
               <sc-for list="{{ gm.slides }}" as="sl" hint-placeholder-count="1">
                 <div style="position:relative;flex:0 0 100%;height:100%;min-width:0">
-                  <sc-if value="{{ sl.isImg }}" hint-placeholder-val="{{ true }}"><button onClick="{{ sl.open }}" aria-label="{{ sl.tag }}" style="position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:zoom-in"><div role="img" aria-label="{{ sl.tag }}" style="{{ sl.style }}" draggable="false"></div></button></sc-if>
+                  <sc-if value="{{ sl.isImg }}" hint-placeholder-val="{{ true }}"><button onClick="{{ sl.open }}" aria-label="{{ sl.tag }}" style="position:absolute;inset:0;border:0;padding:0;background:transparent;cursor:pointer"><div role="img" aria-label="{{ sl.tag }}" style="{{ sl.style }}" draggable="false"></div></button></sc-if>
                   <sc-if value="{{ sl.is3d }}" hint-placeholder-val="{{ false }}"><model-viewer src="{{ sl.src }}" alt="{{ sl.tag }}" camera-controls="" auto-rotate="" shadow-intensity="1" interaction-prompt="none" style="position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent"></model-viewer></sc-if>
                   <sc-if value="{{ sl.isFile }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;color:var(--color-neutral-700)"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" style="stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"></path></svg><div style="font-size:14px;font-weight:700;overflow-wrap:anywhere">{{ sl.name }}</div><div style="font-size:12.5px;max-width:240px;text-wrap:pretty">{{ sl.note }}</div><sc-if value="{{ sl.canDl }}" hint-placeholder-val="{{ false }}"><a href="{{ sl.src }}" download="{{ sl.name }}" style="display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:var(--color-accent);color:#fff;font-size:13px;font-weight:700;text-decoration:none">{{ sl.dl }}</a></sc-if></div></sc-if>
                   <span style="position:absolute;left:8px;bottom:8px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(20,14,12,.74);color:#fff;pointer-events:none">{{ sl.tag }}</span>
@@ -2484,24 +2484,25 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
 
       <section data-screen-label="02 Options" style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;padding:0 2px"><span style="font-family:ui-monospace,Consolas,monospace;font-size:14px;font-weight:800;color:var(--color-accent-700)">02</span><span style="font-size:18px;font-weight:800;letter-spacing:-.01em">{{ ge.sec.o }}</span><span style="font-size:13px;color:var(--color-neutral-600);text-wrap:pretty">{{ ge.sec.oSub }}</span></div>
+        <div data-screen-label="Added models" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;align-items:start">
         <sc-for list="{{ ge.st.ds }}" as="d" hint-placeholder-count="2">
-          <div data-screen-label="Added model" style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:16px;box-shadow:var(--shadow-sm);padding:14px 16px;display:flex;flex-direction:column;gap:12px">
-            <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
-              <span style="position:relative;width:92px;height:92px;flex:none;border-radius:12px;overflow:hidden;background:var(--color-neutral-100);border:1px solid var(--color-divider)"><span style="{{ d.img }}"></span></span>
-              <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:6px">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:none;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:6px;background:var(--color-neutral-100);border:1px solid var(--color-divider);color:var(--color-neutral-700)">{{ d.code }}</span><span style="font-size:15px;font-weight:800">{{ d.name }}</span><span style="{{ d.tagStyle }}">{{ d.tag }}</span></div>
-                <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:13px;align-items:baseline"><span style="font-weight:700;color:var(--color-neutral-600)">{{ ge.st.sum.szLbl }}</span><span style="text-wrap:pretty">{{ d.szTx }}</span><span style="font-weight:700;color:var(--color-neutral-600)">{{ ge.st.sum.bLbl }}</span><span style="text-wrap:pretty">{{ d.bTx }}</span></div>
-              </div>
-              <div style="display:flex;gap:6px;flex:none;flex-wrap:wrap"><button class="btn btn-primary" onClick="{{ d.render }}" title="{{ ge.st.sum.renderTip }}" style="border-radius:9px;min-height:38px;display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"></path></svg>{{ ge.st.sum.renderLbl }}</button><button class="btn btn-secondary" onClick="{{ d.edit }}" style="border-radius:9px;min-height:38px;display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>{{ ge.st.sum.editLbl }}</button><button onClick="{{ d.remove }}" aria-label="Remove model" title="{{ ge.st.sum.rmLbl }}" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid var(--color-divider);border-radius:9px;background:var(--color-surface);color:var(--color-neutral-600);cursor:pointer" style-hover="background:var(--color-neutral-100)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path></svg></button></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--color-divider);padding-top:10px">
-              <span style="font-size:12px;font-weight:800;color:var(--color-neutral-600)">{{ d.idHead }}</span>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto"><sc-for list="{{ d.ids }}" as="x" hint-placeholder-count="4"><span title="{{ x.t }}" style="font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--color-accent-100);color:var(--color-accent-800);border:1px solid var(--color-divider);white-space:nowrap">{{ x.id }}</span></sc-for></div>
-              <sc-if value="{{ d.noIds }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#a3121c">{{ ge.st.sum.noIdTx }}</span></sc-if>
+          <div data-screen-label="Added model" style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;box-shadow:var(--shadow-sm);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0">
+            <span style="position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--color-neutral-100);border:1px solid var(--color-divider)"><span style="{{ d.img }}"></span><span style="position:absolute;top:6px;left:6px;font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:var(--color-neutral-100);border:1px solid var(--color-divider);color:var(--color-neutral-700);background:var(--color-surface)">{{ d.code }}</span><span style="position:absolute;top:6px;right:6px;{{ d.tagStyle }}">{{ d.tag }}</span></span>
+            <span style="font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.name }}</span>
+            <span title="{{ d.szTx }}" style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--color-neutral-600);min-width:0"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round" style="flex:none;stroke-width:2"><path d="M21 3H3v18h18zM3 9h18M9 21V9"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.szTx }}</span></span>
+            <span title="{{ d.bTx }}" style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--color-neutral-600);min-width:0"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round" style="flex:none;stroke-width:2"><path d="M3 21h18M5 21v-6h14v6M8 15V9h8v6"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.bTx }}</span></span>
+            <div title="{{ d.idHead }}" style="display:flex;flex-wrap:wrap;gap:4px;max-height:56px;overflow:auto"><sc-for list="{{ d.ids }}" as="x" hint-placeholder-count="3"><span title="{{ x.t }}" style="font-family:ui-monospace,Consolas,monospace;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--color-accent-100);color:var(--color-accent-800);white-space:nowrap">{{ x.id }}</span></sc-for></div>
+            <sc-if value="{{ d.noIds }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:#a3121c">{{ ge.st.sum.noIdTx }}</span></sc-if>
+            <div style="display:flex;gap:6px;border-top:1px solid var(--color-divider);padding-top:8px">
+              <button onClick="{{ d.render }}" title="{{ ge.st.sum.renderLbl }} — {{ ge.st.sum.renderTip }}" aria-label="{{ ge.st.sum.renderLbl }}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;flex:none;border:0;background:var(--color-accent);color:#fff"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"></path></svg></button>
+              <button onClick="{{ d.edit }}" title="{{ ge.st.sum.editLbl }}" aria-label="{{ ge.st.sum.editLbl }}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;flex:none;border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-text)" style-hover="background:var(--color-neutral-100)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>
+              <span style="flex:1"></span>
+              <button onClick="{{ d.remove }}" title="{{ ge.st.sum.rmLbl }}" aria-label="{{ ge.st.sum.rmLbl }}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;flex:none;border:1px solid var(--color-divider);background:var(--color-surface);color:var(--color-neutral-600)" style-hover="background:#fde8e8;color:#a3121c"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path></svg></button>
             </div>
           </div>
         </sc-for>
-        <button onClick="{{ ge.st.openNew }}" style="display:flex;align-items:center;gap:14px;padding:18px 20px;border:1.5px dashed var(--color-neutral-300);border-radius:16px;background:var(--color-surface);font:inherit;color:inherit;text-align:left;cursor:pointer" style-hover="border-color:var(--color-accent);background:var(--color-accent-100)"><span style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--color-accent-100);color:var(--color-accent-700)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14M5 12h14"></path></svg></span><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:800">{{ ge.st.sum.addLbl }}</span><span style="display:block;font-size:12.5px;color:var(--color-neutral-600);text-wrap:pretty">{{ ge.st.sum.addSub }}</span></span><span style="{{ ge.st.sum.totStyle }}">{{ ge.st.sum.tot }}</span></button>
+          <button onClick="{{ ge.st.openNew }}" title="{{ ge.st.sum.addSub }}" style="min-height:120px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;border:1.5px dashed var(--color-neutral-300);border-radius:14px;background:var(--color-surface);font:inherit;color:inherit;cursor:pointer" style-hover="border-color:var(--color-accent);background:var(--color-accent-100)"><span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--color-accent-100);color:var(--color-accent-700)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" style="stroke-width:2;stroke-linecap:round"><path d="M12 5v14M5 12h14"></path></svg></span><span style="font-size:13.5px;font-weight:800">{{ ge.st.sum.addLbl }}</span><span style="{{ ge.st.sum.totStyle }}">{{ ge.st.sum.tot }}</span></button>
+        </div>
       </section>
 
       <sc-if value="{{ ge.st.rOn }}" hint-placeholder-val="{{ false }}">
@@ -3078,7 +3079,7 @@ const OLD_EM = {
   Ready: { subject: 'Order {order} is ready for pickup', body: 'Dear {name},\n\nYour order {order} ({item}) is ready. Balance to pay: {balance}.\n\nమీ ఆర్డర్ {order} సిద్ధంగా ఉంది.' + EM_SIGN },
   Delivered: { subject: 'Thank you – order {order} delivered', body: 'Dear {name},\n\nYour order {order} has been delivered. Thank you for choosing us!\n\nధన్యవాదాలు {name} గారు!' + EM_SIGN }
 };
-const APP_VER = '2026.11.28-19';
+const APP_VER = '2026.11.29-10';
 const WA_SIGN = '\n\n— *Sai Kiran Wood Works & Mementos*, Jinnuru.';
 const SIG_ADDR = 'Jinnuru, West Godavari, Andhra Pradesh', SIG_PH = '+91 98490 76616 (Proprietor), +91 89191 07529 (Orders & support)';
 const skSigText = b => 'Warm regards,\nSai Kiran Wood Works & Mementos\n' + ((b && b.sigAddr) || SIG_ADDR) + '\nPh: ' + ((b && b.sigPhones) || SIG_PH);
@@ -3261,17 +3262,45 @@ const SEED_GALLERY = [
   G('M36', 'Medallion tower', 'మెడలియన్ టవర్', "Women's Day", 'port', [["RD","#be4232",15],["PR","#9b28bd",285],["MR","#b81a24",345],["LM","#99b12c",75]]),
   G('M37', 'Round crest', 'గుండ్రని క్రెస్ట్', "Felicitation", 'port', [["LM","#7c9121",75],["GR","#296418",105],["RD","#bc622e",15],["PR","#4f226a",285]])
 ];
+// pixels of the design itself: whatever surrounds the cut-out shape (any colour, flood-filled in from the picture's edges) is left out,
+// and so is the thin white cut line around the shape
 const designPx = (img, W) => {
   const H = Math.max(1, Math.round(W * (img.naturalHeight || img.height) / (img.naturalWidth || img.width))), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const x = cv.getContext('2d'); x.drawImage(img, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, bp = [];
-  for (let i = 0; i < W; i++) { bp.push(i, i + (H - 1) * W); } for (let j = 1; j < H - 1; j++) { bp.push(j * W, j * W + W - 1); }
-  const bpx = bp.map(q => q * 4).filter(q => d[q + 3] > 128).map(q => [d[q], d[q + 1], d[q + 2]]), med = k => { const v = bpx.map(p => p[k]).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : 255; }, bg = [med(0), med(1), med(2)];
-  const near = (r, g, b) => Math.abs(r - bg[0]) + Math.abs(g - bg[1]) + Math.abs(b - bg[2]) < 60, useBg = bpx.length > 0 && Math.max(...bg) - Math.min(...bg) < 40 && bpx.filter(p => near(p[0], p[1], p[2])).length / bpx.length > .55;
-  const fg = new Uint8Array(W * H); let y0 = H, y1 = -1;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = (j * W + i) * 4; if (d[q + 3] < 128 || (useBg && near(d[q], d[q + 1], d[q + 2]))) continue; fg[j * W + i] = 1; if (j < y0) y0 = j; if (j > y1) y1 = j; }
-  if (y1 < 0) return []; const yc = y1 + 1, out = [];
-  for (let j = y0; j < Math.min(H, yc); j++) for (let i = 0; i < W; i++) if (fg[j * W + i]) { const q = (j * W + i) * 4; out.push([d[q], d[q + 1], d[q + 2]]); }
-  return out;
+  const x = cv.getContext('2d'); x.drawImage(img, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data, N = W * H, out = new Uint8Array(N), q = [];
+  const dif = (a, b) => Math.abs(d[a] - d[b]) + Math.abs(d[a + 1] - d[b + 1]) + Math.abs(d[a + 2] - d[b + 2]);
+  const seed = p => { if (out[p]) return; out[p] = 1; q.push(p); };
+  for (let i = 0; i < W; i++) { seed(i); seed(i + (H - 1) * W); } for (let j = 0; j < H; j++) { seed(j * W); seed(j * W + W - 1); }
+  // grow the outside through transparent pixels and gently changing colour (gradients / textures), stopping at the cut edge
+  while (q.length) { const p = q.pop(), pi = p * 4, px = p % W, py = (p / W) | 0;
+    for (const [nx, ny] of [[px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]]) { if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const n = ny * W + nx; if (out[n]) continue; const ni = n * 4;
+      if (d[ni + 3] < 128 || (d[pi + 3] >= 128 && dif(pi, ni) < 34)) { out[n] = 1; q.push(n); } } }
+  // the outside must be a real surround, not the design reaching the picture edge everywhere
+  let nOut = 0; for (let p = 0; p < N; p++) nOut += out[p]; const useOut = nOut > N * 0.04 && nOut < N * 0.85;
+  // a photo of the finished memento: leave out the wooden base under the plate (rows whose outer edges are the base's
+  // body colour or gold trim/poles, walking up from the bottom), so only the top plate decides the colour
+  let cutY = H;
+  if (useOut) {
+    const L = new Int32Array(H).fill(-1), R = new Int32Array(H).fill(-1);
+    const inn = p => !out[p] && d[p * 4 + 3] >= 128;
+    for (let y = 0; y < H; y++) for (let x2 = 0; x2 < W - 2; x2++) { const p = y * W + x2; if (inn(p) && inn(p + 1) && inn(p + 2)) { if (L[y] < 0) L[y] = x2; R[y] = x2 + 2; } } // ignore specks
+    const wd = y => L[y] < 0 ? 0 : R[y] - L[y], mw = Math.max(...Array.from({ length: H }, (_, y) => wd(y)));
+    let yb = H - 1; while (yb > 0 && wd(yb) < mw * 0.25) yb--; let yt = 0; while (yt < yb && wd(yt) < 3) yt++;
+    const hh = yb - yt + 1, col = (x2, y) => { const i = (y * W + x2) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    if (hh > 20) {
+      const sm = []; for (let y = yb - 1; y > yb - 1 - Math.max(2, hh * 0.04); y--) if (L[y] >= 0) { const w = R[y] - L[y]; for (let k = 0; k < 9; k++) sm.push(col(L[y] + Math.round(w * (0.1 + k * 0.1)), y)); }
+      const md = k => { const v = sm.map(c => c[k]).sort((a2, b2) => a2 - b2); return v[v.length >> 1]; }, bc = [md(0), md(1), md(2)];
+      const isBase = ([r, g, b]) => Math.abs(r - bc[0]) + Math.abs(g - bc[1]) + Math.abs(b - bc[2]) < 110 || (r > 120 && r > b + 50 && g > b + 20 && r >= g); // body colour or gold
+      const rowBase = y => { if (L[y] < 0) return false; const at = x2 => isBase(col(Math.max(0, Math.min(W - 1, x2)), y)); return (at(L[y] + 1) && at(L[y] + 3)) || (at(R[y] - 1) && at(R[y] - 3)); };
+      const darkBase = Math.max(...bc) < 170 && (Math.max(...bc) - Math.min(...bc) > 25 || Math.max(...bc) < 90);
+      if (darkBase) { let y = yb, run = []; while (y > yt + hh * 0.45) { run.push(rowBase(y)); if (run.length > 8) run.shift(); if (run.length === 8 && run.filter(Boolean).length < 5) break; y--; }
+        const top = y + 8; if (yb - top > hh * 0.04) cutY = Math.max(yt, top - 2); }
+    }
+  }
+  const res = [];
+  for (let p = 0; p < N; p++) { const pi = p * 4; if (d[pi + 3] < 128 || (useOut && out[p]) || p >= cutY * W) continue;
+    if (useOut) { const px = p % W, py = (p / W) | 0; let edge = false; for (let k = -2; k <= 2 && !edge; k++) for (let l = -2; l <= 2; l++) { const nx = px + k, ny = py + l; if (nx >= 0 && ny >= 0 && nx < W && ny < H && out[ny * W + nx]) { edge = true; break; } } if (edge) continue; }
+    res.push([d[pi], d[pi + 1], d[pi + 2]]); }
+  return res;
 };
 const imgColors = img => {
   const c = document.createElement('canvas'), w = 120, hh = Math.max(1, Math.round(120 * img.height / img.width)); c.width = w; c.height = hh;
@@ -4955,7 +4984,7 @@ class Component extends DCLogic {
         isPole: hasPole, poles, polesLbl: tx('Number of poles', 'పోల్స్ సంఖ్య'), polesDec: () => setG({ poles: Math.max(1, poles - 1) }), polesInc: () => setG({ poles: poles + 1 }),
         pc: (() => { const bn = bsel.map(b => (isTe() ? b[2] : b[1]) + '').join(' + '), n = sz.length * m.colors.length * Math.max(1, bl.length);
           return { crumbA: tx('Gallery', 'గ్యాలరీ'), crumbB: occL(m.occasion), s1: tx('1 · Size', '1 · సైజ్'), s1u: tx('(inches)', '(అంగుళాలు)'), cart: tx('Add to cart', 'కార్ట్‌లో చేర్చండి'), s2: tx('2 · Colour', '2 · రంగు'), s3: tx('3 · Base', '3 · బేస్'), v1: size[0] + ' in', v2: vName(m, col), v3: bn,
-            selHead: tx('Your selection', 'మీ ఎంపిక'), sel: `${size[0]} · ${vName(m, col)} · ${bn}`, sku: tx(`SKU ${fullId} · ${n} combinations available`, `SKU ${fullId} · ${n} కాంబినేషన్లు`) }; })(),
+            selHead: tx('Your selection', 'మీ ఎంపిక'), sel: `${size[0]} · ${vName(m, col)} · ${bn}`, sku: tx(`SKU ${fullId} · ${n} combination${n === 1 ? '' : 's'} available`, `SKU ${fullId} · ${n} కాంబినేషన్లు`) }; })(),
         sizeLabel: tx(`Size · ${sz.length} available`, `సైజ్ · ${sz.length} అందుబాటులో`), colLabel: tx('Colour variant', 'రంగు రకం'), mSizeLbl: tx('Size', 'సైజ్'), mSizeN: tx(`${sz.length} option${sz.length === 1 ? '' : 's'}`, `${sz.length} ఎంపికలు`), mColLbl: tx('Colour', 'రంగు'), mColN: vName(m, col), mBaseLbl: tx('Base', 'బేస్'), mBaseN: tx('· options depend on the size', '· సైజ్‌ని బట్టి రకాలు'), mOrderBtn: s.no ? tx('Add to order', 'ఆర్డర్‌లో చేర్చండి') : tx('Start order', 'ఆర్డర్ మొదలు'), mTotal: inr(total * (s.gm.qty || 1)), baseLabel: tx('Base', 'బేస్'), baseNote: tx('· options depend on the size', '· సైజ్‌ని బట్టి రకాలు'),
         sizes: sz.map(([k, r]) => { const on = k === size[0], av = !offOf(k, col.c, bs[0]), na = {}; return { k, p: inr(r), pick: () => { if (!av) { const f = best({ size: k, col: col.c, base: bs[0] }, { size: k }); if (f) setG({ size: k, col: f.col, bases: [f.base], slide: null }); return; } const bvn = (Array.isArray(m.bvars) ? m.bvars : []).filter(v => v && v.img).length, sj = (Array.isArray(m.svars) ? m.svars : []).filter(v => v && v.img).findIndex(v => v.s === k); setG({ size: k, ...(sj >= 0 ? { slide: 1 + (Array.isArray(m.angles) ? m.angles.length : 0) + m.colors.length - 1 + bvn + sj } : {}) }); }, mStyle: { ...na, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, minHeight: 48, padding: '4px 2px', borderRadius: 10, border: on ? '2px solid var(--color-accent)' : '1px solid var(--color-divider)', background: on ? 'var(--color-accent)' : 'var(--color-surface)', font: 'inherit', color: on ? '#fff' : 'inherit', cursor: 'pointer', boxSizing: 'border-box' }, style: { ...na, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, padding: '7px 10px', borderRadius: 8, border: on ? '2px solid var(--color-accent)' : '1px solid var(--color-divider)', background: on ? 'var(--color-accent-100)' : 'var(--color-surface)', font: 'inherit', color: 'inherit', cursor: 'pointer', textAlign: 'left' } }; }),
         colors: m.colors.filter(c => !m.off || gCombos.some(x => x.size === size[0] && x.col === c.c)).map(c => { const on = c.c === col.c, av = !offOf(size[0], c.c, bs[0]), inSz = true, na = inSz ? {} : { opacity: .4, textDecoration: 'line-through', cursor: 'not-allowed' }; return { c: c.c, name: vName(m, c), pick: () => { if (!inSz) return; if (!av) { const f = best({ size: size[0], col: c.c, base: bs[0] }, { size: size[0], col: c.c }); if (f) setG({ col: c.c, bases: [f.base], slide: null }); return; } const j = m.colors.findIndex(x => x.c === c.c); setG({ col: c.c, slide: j <= 0 ? 0 : (Array.isArray(m.angles) ? m.angles.length : 0) + j }); }, dot: sdot(m, c, 16), on, mDot: sdot(m, c, 8),
@@ -5129,7 +5158,7 @@ class Component extends DCLogic {
             meta: tx(`${sz.length} sizes · ${cols.length} colour${cols.length === 1 ? '' : 's'}${(g.angles || []).length ? ' · ' + (g.angles.length + 1) + ' photos' : ''}${g.m3d ? ' · 3D view' : ''}`, `${sz.length} సైజ్‌లు · ${cols.length} రంగులు${g.m3d ? ' · 3D వ్యూ' : ''}`),
             note: g.hidden ? tx('This model is hidden, so customers will not see it until you turn Visible on.', 'ఈ మోడల్ దాచారు, Visible ఆన్ చేసే వరకు కస్టమర్లకు కనిపించదు.') : tx('Customers see this card in their Gallery after you publish.', 'పబ్లిష్ చేశాక కస్టమర్లు తమ గ్యాలరీలో ఈ కార్డ్ చూస్తారు.') }; })(),
         sec: { d: tx('Details', 'వివరాలు'), dSub: tx('— number, name and occasion shown in the Gallery', '— గ్యాలరీలో కనిపించే నంబర్, పేరు, సందర్భం'), o: tx('Options', 'ఆప్షన్లు'), oSub: tx('— every value switched on becomes a choice for the customer', '— ఆన్ చేసిన ప్రతిదీ కస్టమర్‌కి ఒక ఎంపిక అవుతుంది'), v: tx('Variants & media', 'రకాలు & మీడియా'), vSub: tx('— photos and a 3D model for this design, and every variant it makes', '— ఈ డిజైన్ ఫోటోలు, 3D మోడల్, అన్ని రకాలు'), sSub: tx('— shown in the model’s Size guide tab', '— మోడల్ సైజ్ గైడ్ ట్యాబ్‌లో కనిపిస్తుంది'), m3: tx('3D model', '3D మోడల్') },
-        summary: (() => { const nS = (g.sizes || []).length + (g.custom || []).length, nC = g.colors.filter((c, i) => i === 0 || c.img).length, nB = (g.bases || BASES).length + (g.cbases || []).length; return [String(g.occ || '').trim() ? occL(String(g.occ).trim()) : '', tx(`${nS} sizes · ${nC} colour${nC === 1 ? '' : 's'} · ${nB} bases`, `${nS} సైజ్‌లు · ${nC} రంగులు · ${nB} బేస్‌లు`)].filter(Boolean).join(' · '); })(),
+        summary: (() => { const nS = (g.sizes || []).length + (g.custom || []).length, nC = g.colors.filter((c, i) => i === 0 || c.img).length, nB = (g.bases || BASES).length + (g.cbases || []).length; return [String(g.occ || '').trim() ? occL(String(g.occ).trim()) : '', tx(`${nS} size${nS === 1 ? '' : 's'} · ${nC} colour${nC === 1 ? '' : 's'} · ${nB} base${nB === 1 ? '' : 's'}`, `${nS} సైజ్‌లు · ${nC} రంగులు · ${nB} బేస్‌లు`)].filter(Boolean).join(' · '); })(),
         statusStyle: { fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: !g.origId ? 'var(--color-neutral-100)' : g.draft ? '#fcf1dc' : '#e2f3e7', color: !g.origId ? 'var(--color-neutral-700)' : g.draft ? '#8a5300' : '#1e6a39', whiteSpace: 'nowrap' },
         visTag: { fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: g.hidden ? 'var(--color-neutral-100)' : 'var(--color-accent-100)', color: g.hidden ? 'var(--color-neutral-700)' : 'var(--color-accent-800)', whiteSpace: 'nowrap' },
         visAction: g.hidden ? tx('Show in gallery', 'గ్యాలరీలో చూపండి') : tx('Hide from gallery', 'గ్యాలరీ నుండి దాచండి'),
@@ -5170,7 +5199,7 @@ class Component extends DCLogic {
           const myIds = isNew ? [] : idsOf((g.colors[cur] || {}).c);
           const ds = vis.map(({ c, i }) => { const q = self.gSelOf(g, i), cd = (this.cards || []).find(v => v.idx === i) || {}, ids = idsOf(c.c);
             return { code: c.c, name: cd.tag || c.c, img: cd.imgStyle || { display: 'none' }, szTx: q.sz.length ? q.sz.map(szName).join(', ') : tx('None selected', 'ఏదీ ఎంచుకోలేదు'), bTx: q.b.length ? q.b.map(bName).join(', ') : tx('None selected', 'ఏదీ ఎంచుకోలేదు'),
-              tag: tx(`${ids.length} IDs`, `${ids.length} IDలు`), tagStyle: { fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: ids.length ? '#e2f3e7' : '#fde8e8', color: ids.length ? '#1e6a39' : '#a3121c', whiteSpace: 'nowrap' },
+              tag: tx(`${ids.length} ID${ids.length === 1 ? '' : 's'}`, `${ids.length} IDలు`), tagStyle: { fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: ids.length ? '#e2f3e7' : '#fde8e8', color: ids.length ? '#1e6a39' : '#a3121c', whiteSpace: 'nowrap' },
               idHead: tx(`Product IDs · ${ids.length}`, `ప్రోడక్ట్ IDలు · ${ids.length}`), ids: ids.map(v => ({ id: v.sku, t: v.t })), noIds: !ids.length,
               render: () => self.gRender(i), edit: () => setO({ optOpen: true, optIdx: i }), remove: () => { if (!cd.remove) return; cd.remove(); setTimeout(() => self.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, ...self.gSelPatch(x.gEdit, x.gEdit.colors) } } : null), 0); } }; });
           const totIds = ds.reduce((n, d) => n + d.ids.length, 0);
@@ -5182,7 +5211,7 @@ class Component extends DCLogic {
             popFoot: isNew ? tx('Upload the model to continue.', 'కొనసాగడానికి మోడల్ అప్‌లోడ్ చేయండి.') : myIds.length ? tx(`${myIds.length} product IDs for this model`, `ఈ మోడల్‌కి ${myIds.length} ప్రోడక్ట్ IDలు`) : tx('Choose at least one size and one base.', 'కనీసం ఒక సైజ్, ఒక బేస్ ఎంచుకోండి.'), doneLbl: tx('Done', 'పూర్తి'),
             ds,
             sum: { addLbl: ds.length ? tx('Add another model', 'మరో మోడల్ చేర్చండి') : tx('Add model', 'మోడల్ చేర్చండి'), addSub: tx('Upload a design, then choose the sizes and bases for it.', 'డిజైన్ అప్‌లోడ్ చేసి, దానికి సైజ్‌లు, బేస్‌లు ఎంచుకోండి.'),
-              tot: ds.length ? tx(`${ds.length} model${ds.length === 1 ? '' : 's'} · ${totIds} IDs`, `${ds.length} మోడల్స్ · ${totIds} IDలు`) : '', totStyle: ds.length ? { fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: 'var(--color-neutral-100)', color: 'var(--color-neutral-700)', whiteSpace: 'nowrap', flex: 'none' } : { display: 'none' },
+              tot: ds.length ? tx(`${ds.length} model${ds.length === 1 ? '' : 's'} · ${totIds} ID${totIds === 1 ? '' : 's'}`, `${ds.length} మోడల్స్ · ${totIds} IDలు`) : '', totStyle: ds.length ? { fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999, background: 'var(--color-neutral-100)', color: 'var(--color-neutral-700)', whiteSpace: 'nowrap', flex: 'none' } : { display: 'none' },
               editLbl: tx('Edit selection', 'ఎంపిక మార్చండి'), renderLbl: tx('Generate render', 'రెండర్ తయారు చేయండి'), renderTip: tx('Opens Memento Studio with this design on the top plate and its product ID in Download package', 'ఈ డిజైన్‌ను టాప్ ప్లేట్‌పై, ప్రోడక్ట్ IDని డౌన్‌లోడ్ ప్యాకేజ్‌లో పెట్టి మెమెంటో స్టూడియో తెరుస్తుంది'), rmLbl: tx('Remove model', 'మోడల్ తీసివేయి'), szLbl: tx('Sizes', 'సైజ్‌లు'), bLbl: tx('Bases', 'బేస్‌లు'), noIdTx: tx('No IDs yet — press Edit selection and choose sizes and bases.', 'ఇంకా IDలు లేవు — ఎంపిక మార్చండి నొక్కి సైజ్‌లు, బేస్‌లు ఎంచుకోండి.') },
             d: { isNew, has: !isNew, img: (card && card.imgStyle) || { display: 'none' }, cards: card ? [{ ...card, codeLbl: tx('Code in IDs: ', 'IDల్లో కోడ్: ') + card.c, onFam2: e => { if (!card.onFam) return; card.onFam(e); setTimeout(() => self.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, ...self.gSelPatch(x.gEdit, x.gEdit.colors) } } : null), 0); } }] : [], upNote: tx('To use a different picture, remove this model and add it again.', 'వేరే ఫోటో కావాలంటే, ఈ మోడల్ తీసివేసి మళ్లీ చేర్చండి.'),
               sizes: poolS.map(q => { const on = sel.sz.includes(q.k); return { label: q.l, code: q.code, on, lblStyle: lbl(on), ...swS(on), toggle: () => setSel(o => ({ ...o, sz: on ? o.sz.filter(x => x !== q.k) : [...o.sz, q.k] })) }; }),
@@ -6125,7 +6154,7 @@ class Component extends DCLogic {
           const bx = two ? tx0 : X + 14 * u, bw = two ? mw : tw - 28 * u, bh = (two ? 48 : 42) * u;
           if (cfg.prices && sz.length) { const lo = Math.min(...sz.map(([k, p]) => this.pcPrice(cfg, m, k, p))); const g = x.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, P('#2e1708')); g.addColorStop(1, P('#5a3214')); x.fillStyle = g; rr(bx, by, bw, bh, bh / 2); x.fill();
             txt('Starting from · ధర', bx + 18 * u, by + bh * .64, (two ? 18 : 16) * u, 700, P('#e9cfa6'), bw * .55); txt(inr(lo), bx + bw - 18 * u, by + bh * .72, (two ? 30 : 26) * u, 800, P('#f6c25c'), bw * .4, 'right'); }
-          else { x.fillStyle = P('#fff3e0'); rr(bx, by, bw, bh, bh / 2); x.fill(); x.strokeStyle = (P('rgba(200,120,30,') + '.45)'); x.lineWidth = 1.2 * u; x.stroke(); txt(sz.length + ' sizes · ' + cols2.length + ' colours · ' + bl.length + ' bases', bx + bw / 2, by + bh * .66, (two ? 18 : 16) * u, 800, ink, bw - 24 * u, 'center'); }
+          else { x.fillStyle = P('#fff3e0'); rr(bx, by, bw, bh, bh / 2); x.fill(); x.strokeStyle = (P('rgba(200,120,30,') + '.45)'); x.lineWidth = 1.2 * u; x.stroke(); txt(sz.length + (sz.length === 1 ? ' size · ' : ' sizes · ') + cols2.length + (cols2.length === 1 ? ' colour · ' : ' colours · ') + bl.length + (bl.length === 1 ? ' base' : ' bases'), bx + bw / 2, by + bh * .66, (two ? 18 : 16) * u, 800, ink, bw - 24 * u, 'center'); }
         });
       } else if (pg.t === 'room') {
         const wg = x.createLinearGradient(0, hh, 0, H - fh); wg.addColorStop(0, P('#fbf3e6')); wg.addColorStop(1, P('#f1e0c8')); x.fillStyle = wg; x.fillRect(0, hh, W, H - fh - hh);
@@ -8096,12 +8125,17 @@ class Component extends DCLogic {
         this.flash(tx(`${s.camp.festival} campaign · test message opened in WhatsApp (${n} customers in live mode)`, `${FEST[s.camp.festival]} మెసేజ్ · టెస్ట్ మెసేజ్ WhatsApp లో తెరిచాం (లైవ్‌లో ${n} మంది కస్టమర్లకు)`));
       },
 
-      payKpis: [
-        { label: tx(`Received in ${MON_EN[TODAY.getMonth()]}`, `${MON_TE[TODAY.getMonth()]}లో వచ్చింది`), value: inr(sum(octPays)), note: tx(`${octPays.length} ${pl(octPays.length, 'payment', 'payments')}`, `${octPays.length} పేమెంట్లు`) },
-        { label: vt('Cash'), value: inr(sum(octPays.filter(p => p.mode === 'Cash'))), note: tx('This month', 'ఈ నెల') },
-        { label: 'UPI', value: inr(sum(octPays.filter(p => p.mode === 'UPI'))), note: tx('This month', 'ఈ నెల') },
-        { label: L.moneyToCollect, value: inr(totalBal), note: tx(`From ${outstanding.length} ${pl(outstanding.length, 'order', 'orders')}`, `${outstanding.length} ఆర్డర్ల నుండి`) }
-      ],
+      // whole-year figures (calendar year), with this month underneath
+      payKpis: (() => { const YR = TODAY_S.slice(-4), yr = d => String(d || '').endsWith(YR), yp = pays.filter(p => yr(p.date)), mo = octPays, mon = MON_EN[TODAY.getMonth()].slice(0, 3);
+        const dOf = o => { const sub = (o.lines || []).reduce((x, l) => x + (Number(l.rate) || 0) * (Number(l.qty) || 0), 0); return Number(o.discount) || (sub ? Math.max(0, sub - (Number(o.total) || 0)) : 0); };
+        const yo = (s.orders || []).filter(o => yr(o.created)), yd = yo.map(dOf).filter(v => v > 0), md = (s.orders || []).filter(o => String(o.created || '').endsWith(TODAY_S.slice(2))).reduce((x, o) => x + dOf(o), 0);
+        return [
+          { label: tx(`Received in ${YR}`, `${YR}లో వచ్చింది`), value: inr(sum(yp)), note: tx(`${yp.length} ${pl(yp.length, 'payment', 'payments')} · ${inr(sum(mo))} in ${mon}`, `${yp.length} పేమెంట్లు · ${mon}లో ${inr(sum(mo))}`) },
+          { label: tx(`${vt('Cash')} in ${YR}`, `${YR}లో ${vt('Cash')}`), value: inr(sum(yp.filter(p => p.mode === 'Cash'))), note: tx(`${inr(sum(mo.filter(p => p.mode === 'Cash')))} in ${mon}`, `${mon}లో ${inr(sum(mo.filter(p => p.mode === 'Cash')))}`) },
+          { label: tx(`UPI in ${YR}`, `${YR}లో UPI`), value: inr(sum(yp.filter(p => p.mode === 'UPI'))), note: tx(`${inr(sum(mo.filter(p => p.mode === 'UPI')))} in ${mon}`, `${mon}లో ${inr(sum(mo.filter(p => p.mode === 'UPI')))}`) },
+          { label: L.moneyToCollect, value: inr(totalBal), note: tx(`From ${outstanding.length} ${pl(outstanding.length, 'order', 'orders')}`, `${outstanding.length} ఆర్డర్ల నుండి`) },
+          { label: tx(`Discount in ${YR}`, `${YR}లో డిస్కౌంట్`), value: inr(yd.reduce((x, v) => x + v, 0)), note: tx(`${yd.length} ${pl(yd.length, 'order', 'orders')} · ${inr(md)} in ${mon}`, `${yd.length} ఆర్డర్లు · ${mon}లో ${inr(md)}`) }
+        ]; })(),
       payChips: ['All', 'Cash', 'UPI', 'Advance'].map(k => ({ label: vt(k), style: segB(s.payFilter === k), pick: () => this.setState({ payFilter: k }) })),
       payView,
       outstanding: outstanding.map(o => ({ ...o, pay: () => { if (this.deny('pay')) return; this.setState({ selOrderId: o.id, dialog: 'pay', formErr: '', form: { amount: o.bal, mode: 'Cash', ptype: 'Balance' } }); } })),

@@ -418,7 +418,10 @@ function makeWoodMaps(glitter) {
     ri.data[o] = 0; ri.data[o + 1] = flake ? 38 : 150 + (gv - 128) * 0.3; ri.data[o + 2] = flake ? 255 : 0; ri.data[o + 3] = 255;
   }
   col.getContext('2d').putImageData(ci, 0, 0); rm.getContext('2d').putImageData(ri, 0, 0);
-  const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  // sent as plain pixel data, not as a canvas: on some GPUs a canvas texture now and then reaches WebGL empty, which turned the
+  // whole painted base black until the page was reloaded
+  const tex = (c, srgb) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, t = new THREE.DataTexture(new Uint8Array(d.buffer.slice(0)), c.width, c.height, THREE.RGBAFormat);
+    t.flipY = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.userData.canvas = c; t.needsUpdate = true; return t; };
   return { map: tex(col, true), rm: tex(rm), bump: tex(g) };
 }
 const BASE_LOOKS = {
@@ -1436,6 +1439,9 @@ export async function createEngine(el, cb = {}) {
       cb.onPlate && cb.onPlate(null); cb.onPlateMeta && cb.onPlateMeta({ name: '', dpi: 0, px: null }); status('');
     },
     async setBgImage(blob) { bgImg = await loadImg(URL.createObjectURL(blob)); drawBg(); },
+    // your own floor photos: added to the floor list (ids start with 'cf')
+    setCustomFloors(list) { for (let i = FLOORS.length - 1; i >= 0; i--) if (/^cf/.test(FLOORS[i].id)) { const t = floorTex[FLOORS[i].id]; if (t) { t.dispose(); delete floorTex[FLOORS[i].id]; } FLOORS.splice(i, 1); }
+      (list || []).forEach(f => FLOORS.push({ id: f.id, name: 'Your floor', photo: f.url, thumb: f.url, mm: 700, rough: 0.6 })); applyFloor(); return FLOORS.slice(); },
     async setSticker(blob) { stickerCustom = blob ? await loadImg(URL.createObjectURL(blob)) : null; await buildSticker(); },
     async setNameSticker(blob) { nameCustom = blob ? await loadImg(URL.createObjectURL(blob)) : null; await buildName(); },
     suggestion, view,

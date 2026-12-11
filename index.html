@@ -1976,6 +1976,15 @@ html.sk-nosave img, html.sk-nosave canvas, html.sk-nosave model-viewer { -webkit
         </sc-if>
         <sc-if value="{{ setTab.gallery }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;gap:16px">
+          <div data-screen-label="Existing designs" style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;box-shadow:var(--shadow-sm);padding:clamp(18px,4vw,24px);display:flex;flex-direction:column;gap:8px;max-width:760px">
+            <div style="font-weight:800;font-size:16px">{{ gset.old.head }}</div><div style="font-size:13px;color:var(--color-neutral-600);line-height:1.5;text-wrap:pretty">{{ gset.old.sub }}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:6px 0"><sc-for list="{{ gset.old.stats }}" as="x" hint-placeholder-count="3"><div style="padding:10px 12px;border-radius:10px;background:var(--color-neutral-100)"><div style="font-size:20px;font-weight:800">{{ x.v }}</div><div style="font-size:12px;color:var(--color-neutral-600)">{{ x.l }}</div></div></sc-for></div>
+            <div style="font-size:13px;font-weight:700;color:var(--color-accent-800)">{{ gset.old.status }}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--color-divider)"><div style="font-weight:700;font-size:14.5px">{{ gset.old.odHead }}</div><div style="font-size:12.5px;color:var(--color-neutral-600);line-height:1.5;text-wrap:pretty">{{ gset.old.odSub }}</div>
+              <button class="btn btn-secondary" onClick="{{ gset.old.odGo }}" disabled="{{ gset.old.odBusy }}" style="align-self:flex-start;min-height:40px;border-radius:9px">{{ gset.old.odBtn }}</button>
+              <sc-if value="{{ gset.old.odHas }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:var(--color-neutral-700);text-wrap:pretty">{{ gset.old.odMsg }}</div></sc-if></div>
+            <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--color-divider)"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">{{ gset.old.row.t }}</div><div style="font-size:12.5px;color:var(--color-neutral-600);margin-top:2px">{{ gset.old.row.d }}</div></div><button role="switch" aria-checked="{{ gset.old.row.on }}" aria-label="{{ gset.old.row.t }}" onClick="{{ gset.old.row.flip }}" style="flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--color-neutral-600);cursor:pointer">{{ gset.old.row.stateLbl }}<span style="{{ gset.old.row.st.track }}"><span style="{{ gset.old.row.st.knob }}"></span></span></button></div>
+          </div>
           <div data-screen-label="Gallery home settings" style="background:var(--color-surface);border:1px solid var(--color-divider);border-radius:14px;box-shadow:var(--shadow-sm);padding:clamp(18px,4vw,24px);display:flex;flex-direction:column;gap:6px;max-width:760px">
             <div style="font-weight:800;font-size:16px">{{ gset.home.head }}</div><div style="font-size:13px;color:var(--color-neutral-600);line-height:1.5;text-wrap:pretty;margin-bottom:6px">{{ gset.home.sub }}</div>
             <sc-for list="{{ gset.home.secs }}" as="r" hint-placeholder-count="8"><div data-sk-ghrow="" style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--color-divider)"><div style="display:flex;gap:4px;flex:none"><button onClick="{{ r.up }}" aria-label="{{ gset.home.upLbl }}" title="{{ gset.home.upLbl }}" style="width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-divider);border-radius:8px;background:var(--color-surface);cursor:pointer;color:inherit"><span style="{{ r.upSt }}">▲</span></button><button onClick="{{ r.dn }}" aria-label="{{ gset.home.dnLbl }}" title="{{ gset.home.dnLbl }}" style="width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--color-divider);border-radius:8px;background:var(--color-surface);cursor:pointer;color:inherit"><span style="{{ r.dnSt }}">▼</span></button></div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14.5px">{{ r.t }}</div><div style="font-size:12.5px;color:var(--color-neutral-600);margin-top:2px;text-wrap:pretty">{{ r.d }}</div></div><sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}"><span style="flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--color-accent-100);color:var(--color-accent-800)">{{ r.lockLbl }}</span></sc-if><sc-if value="{{ r.unlocked }}" hint-placeholder-val="{{ true }}"><button role="switch" aria-checked="{{ r.on }}" aria-label="{{ r.t }}" onClick="{{ r.flip }}" style="flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--color-neutral-600);cursor:pointer">{{ r.stateLbl }}<span style="{{ r.st.track }}"><span style="{{ r.st.knob }}"></span></span></button></sc-if></div></sc-for>
@@ -3425,7 +3434,7 @@ const OLD_EM = {
   Ready: { subject: 'Order {order} is ready for pickup', body: 'Dear {name},\n\nYour order {order} ({item}) is ready. Balance to pay: {balance}.\n\nమీ ఆర్డర్ {order} సిద్ధంగా ఉంది.' + EM_SIGN },
   Delivered: { subject: 'Thank you – order {order} delivered', body: 'Dear {name},\n\nYour order {order} has been delivered. Thank you for choosing us!\n\nధన్యవాదాలు {name} గారు!' + EM_SIGN }
 };
-const APP_VER = '2026.12.12-142';
+const APP_VER = '2026.12.12-147';
 const WA_SIGN = '\n\n— *Sai Kiran Wood Works & Mementos*, Jinnuru.';
 const SIG_ADDR = 'Jinnuru, West Godavari, Andhra Pradesh', SIG_PH = '+91 98490 76616 (Proprietor), +91 89191 07529 (Orders & support), +91 80741 88064 (Design & order processing)';
 const skNoSig = t => String(t || '').replace(/\s*(?:Warm\s+)?Regards,?\s*\n\s*Sai Kiran Wood Works[\s\S]*$/i, '').replace(/\s+$/, '');
@@ -3928,9 +3937,9 @@ Return ONLY a JSON object with these keys (use "" when the design doesn't show i
  "rating": 1-5 (how complete, readable and well-made the design looks as a finished memento),
  "language": "Telugu" | "English" | "Telugu & English" | other,
  "organization": "standard English name of the organiser with the town, or Individual / family, or Not shown",
- "organizationTe": "the organiser's name in Telugu exactly as written on the design (empty if only English)",
+ "organizationTe": "the organiser's name in Telugu exactly as written on the design; if it is written only in English, give it in Telugu the way a local signboard would write it",
  "place": "standard English town name (venue in brackets if printed), following the PLACE rules",
- "placeTe": "the place in Telugu exactly as written on the design (empty if none)",
+ "placeTe": "the place in Telugu exactly as written on the design; if it is written only in English, give it in Telugu (empty only if there is no place)",
  "eventDates": "dates printed on the design, as DD-MM-YYYY, comma separated",
  "withPhoto": true if the design has a real photograph of a person, else false,
  "eventDetails": "the event line and other key text translated to English, short",
@@ -3939,11 +3948,21 @@ Return ONLY a JSON object with these keys (use "" when the design doesn't show i
 const skImgB64 = (src, max) => new Promise((res, rej) => { const url = typeof src === 'string' ? src : URL.createObjectURL(src), img = new Image();
   img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); if (typeof src !== 'string') URL.revokeObjectURL(url); res({ b64: c.toDataURL('image/jpeg', 0.9).split(',')[1], w: img.width, h: img.height }); };
   img.onerror = () => { if (typeof src !== 'string') URL.revokeObjectURL(url); rej(new Error('bad image')); }; img.src = url; });
+// look-alike fingerprint of a picture (difference hash, 256 bits) + aspect ratio: finds the same design at any size or JPG quality
+const skDHash = async blob => { const bm = await createImageBitmap(blob), W = bm.width, H = bm.height, c = document.createElement('canvas'); c.width = 17; c.height = 16; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, 17, 16); g.drawImage(bm, 0, 0, 17, 16); bm.close && bm.close();
+  const d = g.getImageData(0, 0, 17, 16).data, L = []; for (let k = 0; k < d.length; k += 4) L.push(d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11); const bits = new Uint8Array(256); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) bits[y * 16 + x] = L[y * 17 + x] > L[y * 17 + x + 1] ? 1 : 0; return { bits, ar: W / H }; };
+const skHDist = (a, b) => { let n = 0; for (let k = 0; k < 256; k++) if (a[k] !== b[k]) n++; return n; };
 // physical size from the JPG's own DPI (JFIF density or EXIF resolution), e.g. "12 × 8 in"
+// nearest standard size (SIZE_RATES, either way round) within the given tolerance, e.g. 6.02 × 11.9 in → "6 × 12 in"
+function skStdSize(wIn, hIn, tol) { const a = Math.min(wIn, hIn), b = Math.max(wIn, hIn); if (!(a > 0)) return ''; let best = '', be = 9;
+  SIZE_RATES.forEach(([k]) => { const [x, y] = k.split('×').map(Number), e = Math.max(Math.abs(a - x) / x, Math.abs(b - y) / y); if (e < be) { be = e; best = `${x} × ${y} in`; } }); return be <= tol ? best : ''; }
 async function skJpgInches(file, w, h) {
   try { const u8 = new Uint8Array(await file.slice(0, 65536).arrayBuffer()); let dpi = 0;
     for (let i = 2; i < u8.length - 16; i++) { if (u8[i] === 0xFF && u8[i + 1] === 0xE0 && u8[i + 4] === 0x4A && u8[i + 5] === 0x46 && u8[i + 6] === 0x49 && u8[i + 7] === 0x46) { const unit = u8[i + 11], xd = (u8[i + 12] << 8) | u8[i + 13]; if (unit === 1) dpi = xd; else if (unit === 2) dpi = Math.round(xd * 2.54); break; } }
-    if (!(dpi >= 50)) return ''; const r = v => { const x = v / dpi; return Math.abs(x - Math.round(x)) < 0.15 ? String(Math.round(x)) : x.toFixed(1); }; return `${r(w)} × ${r(h)} in`;
+    // document size (pixels ÷ DPI) snapped to the nearest standard memento size; no DPI in the file → try 300 DPI, standard sizes only
+    if (!(dpi >= 50)) { const st = skStdSize(w / 300, h / 300, 0.06); return st || ''; }
+    const st = skStdSize(w / dpi, h / dpi, 0.12); if (st) return st;
+    const r = v => { const x = v / dpi; return Math.abs(x - Math.round(x)) < 0.15 ? String(Math.round(x)) : x.toFixed(1); }; return `${r(w)} × ${r(h)} in`;
   } catch (e) { return ''; } }
 const imgColors = img => {
   const c = document.createElement('canvas'), w = 120, hh = Math.max(1, Math.round(120 * img.height / img.width)); c.width = w; c.height = hh;
@@ -4497,6 +4516,18 @@ class Component extends DCLogic {
         row(tx('New Arrivals', 'కొత్తగా వచ్చినవి'), tx(`${naN} colour version${naN === 1 ? '' : 's'} with a Designed date in the last 6 months`, `గత 6 నెలల డిజైన్ తేదీతో ${naN} రకాలు`), naOn, () => setPx(p => { p.newArr = naOn ? false : true; })),
         ...cats.map(ct => { const on = !off.includes(ct); return row(mtL(ct), tx(`${nIn(ct)} design${nIn(ct) === 1 ? '' : 's'}`, `${nIn(ct)} డిజైన్లు`), on, () => setPx(p => { const o = Array.isArray(p.catOff) ? p.catOff.filter(x => x !== ct) : []; if (on) o.push(ct); p.catOff = o; })); })
       ],
+      old: (() => { let tot = 0, ok = 0, err = 0, named = 0, dated = 0; gal.forEach(m => (m.colors || []).forEach((c, i) => { if (!c || !(c.img || (i === 0 && m.img))) return; tot++; const st = (c.meta || {}).st; if (st === 'ok') ok++; else if (st === 'err') err++; if (c.file || c.ddFile || (i === 0 && m.imgFile)) named++; if (c.dd) dated++; }));
+        const key = !!String(s.biz.gemKey || '').trim(), on = !s.biz.metaBgOff, left = tot - ok, od = s.odSt || {};
+        return { head: tx('Existing designs', 'ఇప్పటికే ఉన్న డిజైన్లు'),
+          sub: tx('Design details are read automatically for every design already in the gallery, one picture every few seconds while the app is open on an admin device. Details you typed yourself are kept.', 'గ్యాలరీలో ఇప్పటికే ఉన్న ప్రతి డిజైన్ వివరాలు, అడ్మిన్ పరికరంలో యాప్ తెరిచి ఉన్నప్పుడు, కొన్ని సెకన్లకు ఒక చిత్రం చొప్పున ఆటోగా చదువుతాం. మీరు టైప్ చేసినవి అలాగే ఉంటాయి.'),
+          stats: [[tx('Design details read', 'డిజైన్ వివరాలు చదివినవి'), `${ok} / ${tot}`], [tx('Original file name found', 'అసలు ఫైల్ పేరు దొరికినవి'), `${named} / ${tot}`], [tx('Designed date set', 'డిజైన్ తేదీ ఉన్నవి'), `${dated} / ${tot}`]].map(([l, v]) => ({ l, v })),
+          status: !key ? tx('Add the Google Gemini key in Connections to start reading.', 'చదవడం మొదలుపెట్టడానికి Connections లో Gemini కీ ఇవ్వండి.') : !on ? tx('Paused.', 'ఆపారు.') : left ? tx(`Reading in the background · ${left} left${err ? ` · ${err} will be tried again later` : ''}`, `బ్యాక్‌గ్రౌండ్‌లో చదువుతున్నాం · ఇంకా ${left}`) : tx('All designs have their details.', 'అన్ని డిజైన్లకు వివరాలు ఉన్నాయి.'),
+          odHead: tx('Original file names & Designed dates from Google Drive', 'Google Drive నుండి అసలు ఫైల్ పేర్లు & తేదీలు'),
+          odSub: tx('Designs added earlier have no file name or Designed date in the app. The app looks through your design pictures in Google Drive, finds each design’s original JPG by how it looks, and takes its file name, Designed date and size from it. Runs by itself about 30 seconds after the app opens.', 'ముందు చేర్చిన డిజైన్లకు ఫైల్ పేరు, డిజైన్ తేదీ లేవు. Google Drive లోని మీ డిజైన్ చిత్రాలలో అసలు JPG ని రూపం పోల్చి వెతికి, ఫైల్ పేరు, తేదీ, సైజ్ తీసుకుంటాం. యాప్ తెరిచిన 30 సెకన్ల తర్వాత ఆటోగా జరుగుతుంది.'),
+          odMsg: od.msg || '', odHas: !!od.msg, odBtn: od.busy ? tx('Searching…', 'వెతుకుతున్నాం…') : tx('Search Google Drive now', 'ఇప్పుడే Google Drive వెతకండి'), odBusy: !!od.busy, odGo: () => { if (!od.busy) this.origDriveRun(true); },
+          row: { ...row(tx('Read existing designs automatically', 'ఉన్న డిజైన్లను ఆటోగా చదువు'), tx('Uses your Gemini key; about 8 seconds per picture', 'Gemini కీ వాడుతుంది; ఒక్కో చిత్రానికి సుమారు 8 సెకన్లు'), on, () => this.setBiz({ metaBgOff: on })), stateLbl: on ? tx('On', 'ఆన్') : tx('Off', 'ఆఫ్') },
+        };
+      })(),
       home: (() => { const opt = (v, l) => React.createElement('option', { key: String(v), value: String(v) }, l), gh = px.galHome || {}, ord = ghOrder(gh), offH = Array.isArray(gh.off) ? gh.off : [], live = gal.filter(m => !skB(m.hidden) && !skB(m.draft));
         const setGh = fn => this.setState(x => { const p = { ...(x.prices || {}) }, g = { ...(p.galHome || {}) }; fn(g); ['off', 'feat', 'hero', 'occOff'].forEach(k => { if (Array.isArray(g[k]) && !g[k].length) delete g[k]; }); if (g.season && !g.season.occ) delete g.season; if (!g.tag) delete g.tag; p.galHome = g; return { prices: p }; });
         const mv = (k, d) => setGh(g => { const o = ghOrder(g), i = o.indexOf(k), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; g.order = o; });
@@ -4834,6 +4865,7 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this._heroT = setInterval(() => { if (document.hidden) return; document.querySelectorAll('[data-sk-ghero]').forEach(el => { if (el.matches(':hover') || el.scrollWidth <= el.clientWidth + 4) return; const w = el.clientWidth, nx = el.scrollLeft + w >= el.scrollWidth - 4 ? 0 : el.scrollLeft + w; el.scrollTo({ left: nx, behavior: 'smooth' }); }); }, 3500);
+    this._metaT = setInterval(() => this.metaBgTick(), 8000); this._odT = setTimeout(() => this.origDriveRun(), 30000); this._odI = setInterval(() => this.origDriveRun(), 3600000);
     setTimeout(() => this.evNotify(), 4000); this._evT = setInterval(() => this.evNotify(), 3600000);
     setTimeout(() => { if (this.state.screen === 'home') this.homeReveal(); }, 250);
     // a press that starts inside a popup and is released on the dark backdrop (selecting text, dragging a slider or swiping a photo)
@@ -4969,7 +5001,7 @@ class Component extends DCLogic {
     const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     this.flash(ios ? tx('In Safari tap Share, then “Add to Home Screen”.', 'Safari లో Share నొక్కి “Add to Home Screen” ఎంచుకోండి.') : tx('Open the browser menu (⋮) and tap “Install app” or “Add to Home screen”.', 'బ్రౌజర్ మెనూ (⋮) తెరిచి “Install app” లేదా “Add to Home screen” నొక్కండి.'));
   };
-  componentWillUnmount() { (this._nsL || []).forEach(([o, ev, f, c]) => o.removeEventListener(ev, f, c)); clearInterval(this._dt); window.removeEventListener('message', this.msOnMsg); clearInterval(this._poll); clearInterval(this._fpoll); document.removeEventListener('visibilitychange', this._vis); window.removeEventListener('online', this._onl); window.removeEventListener('offline', this._onl); window.removeEventListener('pointerup', this._gest, true); window.removeEventListener('keydown', this._kd); document.removeEventListener('fullscreenchange', this._fsc); window.removeEventListener('beforeinstallprompt', this._bip); window.removeEventListener('appinstalled', this._ain); clearInterval(this._lt); window.removeEventListener('pointermove', this._mv); window.removeEventListener('pointerup', this._up); window.removeEventListener('resize', this._rs); if (this._ro) this._ro.disconnect(); clearTimeout(this._tt); window.removeEventListener('popstate', this._onPop); clearInterval(this._cuPoll); clearInterval(this._heroT); }
+  componentWillUnmount() { (this._nsL || []).forEach(([o, ev, f, c]) => o.removeEventListener(ev, f, c)); clearInterval(this._dt); window.removeEventListener('message', this.msOnMsg); clearInterval(this._poll); clearInterval(this._fpoll); document.removeEventListener('visibilitychange', this._vis); window.removeEventListener('online', this._onl); window.removeEventListener('offline', this._onl); window.removeEventListener('pointerup', this._gest, true); window.removeEventListener('keydown', this._kd); document.removeEventListener('fullscreenchange', this._fsc); window.removeEventListener('beforeinstallprompt', this._bip); window.removeEventListener('appinstalled', this._ain); clearInterval(this._lt); window.removeEventListener('pointermove', this._mv); window.removeEventListener('pointerup', this._up); window.removeEventListener('resize', this._rs); if (this._ro) this._ro.disconnect(); clearTimeout(this._tt); window.removeEventListener('popstate', this._onPop); clearInterval(this._cuPoll); clearInterval(this._heroT); clearInterval(this._metaT); clearTimeout(this._odT); clearInterval(this._odI); }
 
   wa(text) { return this.sendWa(this.state.biz.waNumber, text).catch(e => this.flash(e.message)); }
   async sendWa(toPhone, text) {
@@ -5495,20 +5527,109 @@ class Component extends DCLogic {
       waLbl: tx('WhatsApp', 'WhatsApp'), waAnyLbl: tx('WhatsApp (pick contact)', 'WhatsApp (కాంటాక్ట్ ఎంచుకోండి)'), phPh: tx('Phone to remember', 'గుర్తుంచుకోవాల్సిన నంబర్'), savePhLbl: tx('Save', 'సేవ్'), openLbl: tx('Open design', 'డిజైన్ తెరవండి') };
   }
   // Design details: send the design to Google Gemini and fill the metadata fields (all stay editable)
-  async gMetaRead(fname, src, force) {
+  // one Gemini call: picture (base64 JPEG) + file-name hint → design details
+  async gemMeta(key, model, fname, b64) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: SK_META_PROMPT + (fname ? `\n\nFile name (hint only): ${fname}` : '') }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+      const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || ('Gemini error ' + r.status));
+      const t = (((j.candidates || [])[0] || {}).content || {}).parts || [], raw = t.map(x => x.text || '').join(''), o = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
+      const S = v => v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v).trim();
+      const out = { occasion: SK_OCC_META.includes(o.occasion) ? o.occasion : (S(o.occasion) || 'Unclear'), occasionNote: S(o.occasionNote), rating: Math.max(0, Math.min(5, Math.round(Number(o.rating) || 0))) || '', language: S(o.language), organization: S(o.organization), organizationTe: S(o.organizationTe), place: S(o.place), placeTe: S(o.placeTe), eventDates: S(o.eventDates), withPhoto: o.withPhoto === true ? 'Yes' : o.withPhoto === false ? 'No' : '', eventDetails: S(o.eventDetails), imagery: (Array.isArray(o.imagery) ? o.imagery : []).filter(x => SK_IMAGERY.includes(x)), additional: S(o.additional), st: 'ok', by: 'Gemini', at: new Date().toISOString() };
+    if ((out.organization && !out.organizationTe) || (out.place && !out.placeTe)) { try { const te = await this.gemTe(key, model, out); if (!out.organizationTe && te.organizationTe) out.organizationTe = te.organizationTe; if (!out.placeTe && te.placeTe) out.placeTe = te.placeTe; } catch (e) {} }
+    return out;
+  }
+  // English organisation / place → Telugu, written the way local signboards and mementos write them
+  async gemTe(key, model, src) {
+    const ask = { organization: String(src.organization || '').trim(), place: String(src.place || '').trim() };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Write these in Telugu script exactly as they would appear on a memento or signboard in Andhra Pradesh. Transliterate personal and place names; translate common words (Government, College, School, High School, Temple, Association, Club, Church, Society, Mandal, District) into their usual Telugu forms. Keep abbreviations like Z.P.H.S. or S.R.K.R. as Telugu letters (జి.ప.ఉ.పా., ఎస్.ఆర్.కె.ఆర్.). Reply only with JSON {"organizationTe": "...", "placeTe": "..."}; use "" for an empty input.\n\n' + JSON.stringify(ask) }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+    const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || ('Gemini error ' + r.status));
+    const raw = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(x => x.text || '').join(''), o = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
+    return { organizationTe: ask.organization ? String(o.organizationTe || '').trim() : '', placeTe: ask.place ? String(o.placeTe || '').trim() : '' };
+  }
+  // existing gallery designs: Design details are read in the background, one picture every few seconds (admin, Gemini key set)
+  metaBgTick() {
+    const s = this.state, b = s.biz; if (this._metaBusy || s.screen !== 'admin' || s.role === 'staff' || !s.authed || b.demo || b.metaBgOff || document.hidden) return;
+    // sizes read earlier as raw inches (e.g. "11.9 × 6.1 in") are snapped once to the standard size they match
+    if (!this._sizeNorm && !s.gEdit) { this._sizeNorm = 1; let ch = false; const gal2 = (s.gallery || []).map(m => { let mc = false; const cs = (m.colors || []).map(c => { const z = c && c.meta && /^([\d.]+)\s*×\s*([\d.]+)\s*in$/.exec(String(c.meta.size || '').trim()); if (!z) return c; const st = skStdSize(+z[1], +z[2], 0.12); if (!st || st === c.meta.size) return c; mc = true; return { ...c, meta: { ...c.meta, size: st } }; }); if (mc) { ch = true; return { ...m, colors: cs }; } return m; }); if (ch) { this.setState({ gallery: gal2 }); return; } }
+    if (!String(b.gemKey || '').trim() || s.gEdit) return;
+    const now = Date.now(), tried = this._metaTried || (this._metaTried = new Set());
+    for (const m of s.gallery || []) { if (!m || !m.id) continue; const cs = m.colors || [];
+      for (let i = 0; i < cs.length; i++) { const c = cs[i] || {}, mt = c.meta || {}, src = c.img || (i === 0 ? m.img : ''); if (!src) continue;
+        const k = m.id + '|' + i; if (tried.has(k)) continue;
+        if (mt.st === 'ok') { if (((mt.organization && !mt.organizationTe) || (mt.place && !mt.placeTe)) && !tried.has(k + 'te')) { tried.add(k + 'te'); this._metaBusy = true; this.metaTeOne(m.id, i, mt).finally(() => { this._metaBusy = false; }); return; } continue; }
+        if (mt.st === 'err' && mt.at && now - Date.parse(mt.at) < 6 * 3600e3) continue;
+        tried.add(k); this._metaBusy = true;
+        this.metaBgOne(m.id, i, c.origId ? 'https://drive.google.com/file/d/' + c.origId + '/view' : src, c.ddFile || c.file || (i === 0 ? m.imgFile : '') || '').finally(() => { this._metaBusy = false; this.forceUpdate(); }); return; } }
+  }
+  async metaTeOne(mid, i, mt) {
     const b = this.state.biz, key = String(b.gemKey || '').trim(), model = String(b.gemModel || '').trim() || 'gemini-3.8-flash';
-    const put = p => this.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, colors: x.gEdit.colors.map(c => c.ddFile === fname || c.file === fname || (fname && x.gEdit.imgFile === fname && c === x.gEdit.colors[0]) ? { ...c, meta: { ...(c.meta || {}), ...p } } : c), dirty: true } } : null);
-    let im; try { im = await skImgB64(src, 2000); } catch (e) { return; }
+    try { const te = await this.gemTe(key, model, mt); this.setState(x => ({ gallery: x.gallery.map(m => m.id !== mid ? m : { ...m, colors: (m.colors || []).map((c, j) => { if (j !== i) return c; const o = c.meta || {}; return { ...c, meta: { ...o, ...(!o.organizationTe && te.organizationTe ? { organizationTe: te.organizationTe } : {}), ...(!o.placeTe && te.placeTe ? { placeTe: te.placeTe } : {}) } }; }) }) })); } catch (e) {}
+  }
+  async metaBgOne(mid, i, src, fname, fileIn) {
+    const b = this.state.biz, key = String(b.gemKey || '').trim(), model = String(b.gemModel || '').trim() || 'gemini-3.8-flash';
+    const set = p => this.setState(x => ({ gallery: x.gallery.map(m => { if (m.id !== mid) return m; const cs = (m.colors || []).map((c, j) => { if (j !== i) return c; const old = c.meta || {}, nx = { ...old };
+        // details typed by hand stay as they are; only empty fields are filled
+        Object.keys(p).forEach(k2 => { const v = p[k2]; if (old.edited && ['st', 'by', 'at', 'err', 'px'].indexOf(k2) < 0 && old[k2] != null && String(old[k2]).trim() !== '' && !(Array.isArray(old[k2]) && !old[k2].length)) return; nx[k2] = v; });
+        if (p.st === 'ok') delete nx.err; return { ...c, meta: nx }; });
+      // colour versions made from the same picture (no picture of their own) share its details
+      if (p.st === 'ok' && i === 0) cs.forEach((c, j) => { if (j > 0 && c && !c.img && !((c.meta || {}).st === 'ok')) cs[j] = { ...c, meta: { ...cs[0].meta, edited: false } }; });
+      const oc = p.st === 'ok' && i === 0 ? cs[0].meta.occasion : ''; return { ...m, colors: cs, ...(oc && !/^(Not an occasion|Unclear)$/.test(oc) ? { occasion: oc } : {}) }; }) }));
+    let blob; try { blob = fileIn || await this.gImgBlob(src); } catch (e) { return; }
+    let im; try { im = await skImgB64(blob, 2000); } catch (e) { return; }
+    const inch = fileIn ? await skJpgInches(fileIn, im.w, im.h).catch(() => '') : '';
+    try { const out = await this.gemMeta(key, model, fname, im.b64); set({ ...out, px: im.w + ' × ' + im.h + ' px', ...(inch ? { size: inch } : {}) }); }
+    catch (e) { set({ st: 'err', err: String((e && e.message) || e).slice(0, 200), at: new Date().toISOString() }); }
+  }
+  // existing designs: find each design's original JPG in Google Drive (matched by how it looks), then take its file name, Designed date and size
+  async origDriveRun(force) {
+    const s = this.state, b = s.biz; if (this._odBusy || s.screen !== 'admin' || s.role === 'staff' || !s.authed || b.demo || (b.origOff && !force) || !this._gTok || !this._gReady) return;
+    const today = skFmtD(new Date()), targets = [];
+    (s.gallery || []).forEach(m => (m.colors || []).forEach((c, i) => { const src = c && (c.img || (i === 0 ? m.img : '')); if (!src || c.file || c.ddFile || (i === 0 && m.imgFile)) return; if (!force && c.origTry === today) return; targets.push({ m: m.id, i, src }); }));
+    if (!targets.length) return force && this.setState({ odSt: { msg: tx('Every design already has its original file name.', 'ప్రతి డిజైన్‌కు అసలు ఫైల్ పేరు ఉంది.') } });
+    this._odBusy = true; const say = msg => this.setState({ odSt: { busy: true, msg } });
+    try {
+      if (!this._odIdx) { say(tx('Listing design pictures in Google Drive…', 'Google Drive లో డిజైన్ చిత్రాలు చూస్తున్నాం…')); const out = []; let pt = '';
+        const q = encodeURIComponent("(mimeType='image/jpeg' or mimeType='image/png') and trashed=false and 'me' in owners");
+        do { const r = await this.gFetch(G_DRIVE + '/files?pageSize=1000&fields=nextPageToken,files(id,name,size,thumbnailLink,imageMediaMetadata(width,height,time))&q=' + q + (pt ? '&pageToken=' + encodeURIComponent(pt) : ''));
+          (r.files || []).forEach(f => { const im = f.imageMediaMetadata || {}; if (!im.width || !im.height || Number(f.size || 0) < 120000 || /^(M\d+([-. ]|$)|SK-|base-|thumb)/i.test(f.name)) return; out.push({ ...f, ar: im.width / im.height }); });
+          pt = r.nextPageToken || ''; } while (pt && out.length < 30000);
+        this._odIdx = out; }
+      const idx = this._odIdx;
+      if (!idx.length) { this.setState({ odSt: { msg: tx('No original design pictures were found in Google Drive. Switch on “Stay signed in to Google (no popups)” in Connections (server script v7) so the app can look through your whole Drive, then try again.', 'Google Drive లో అసలు డిజైన్ చిత్రాలు కనిపించలేదు. Connections లో “Stay signed in to Google (no popups)” ఆన్ చేసి మళ్ళీ ప్రయత్నించండి.') } }); return; }
+      const hashOf = async f => { if (f.h !== undefined) return f.h; f.h = null;
+        try { if (f.thumbnailLink) { const r = await fetch(f.thumbnailLink.replace(/=s\d+$/, '=s320'), { mode: 'cors' }); if (r.ok) { f.h = await skDHash(await r.blob()); return f.h; } } } catch (e) {}
+        try { if (Number(f.size || 0) < 12e6) { const r = await fetch(G_DRIVE + '/files/' + f.id + '?alt=media', { headers: { Authorization: 'Bearer ' + this._gTok } }); if (r.ok) f.h = await skDHash(await r.blob()); } } catch (e) {}
+        return f.h; };
+      let found = 0, n = 0;
+      for (const t of targets) { n++; say(tx(`Matching designs to their originals in Google Drive · ${n} of ${targets.length} · ${found} found`, `Google Drive లో అసలు ఫైళ్లు వెతుకుతున్నాం · ${targets.length} లో ${n} · ${found} దొరికాయి`));
+        let th; try { th = await skDHash(await this.gImgBlob(t.src)); } catch (e) { continue; }
+        const cands = idx.filter(f => Math.abs(f.ar - th.ar) / th.ar < 0.03); let best = null, bd = 999;
+        for (const f of cands.slice(0, 400)) { const h = await hashOf(f); if (!h) continue; const d = skHDist(h.bits, th.bits); if (d < bd) { bd = d; best = f; } if (bd <= 8) break; }
+        let up = { origTry: today };
+        if (best && bd <= 36) { found++;
+          let part = null; try { const r = await fetch(G_DRIVE + '/files/' + best.id + '?alt=media', { headers: { Authorization: 'Bearer ' + this._gTok, Range: 'bytes=0-1048575' } }); if (r.ok || r.status === 206) part = await r.blob(); } catch (e) {}
+          let dd = part ? await skJpgDate(part).catch(() => null) : null; const im = best.imageMediaMetadata || {};
+          if (!dd && im.time) dd = skDdIso(String(im.time).replace(/^(\d{4}):(\d\d):(\d\d) /, '$1-$2-$3T'), 'Created (photo taken)');
+          const inch = part ? await skJpgInches(part, im.width, im.height).catch(() => '') : '';
+          up = { file: best.name, ddFile: best.name, origId: best.id, ...(dd || {}), inch }; }
+        this.setState(x => ({ gallery: x.gallery.map(m => { if (m.id !== t.m) return m; let imgFile = m.imgFile;
+          const cs = (m.colors || []).map((c, i) => { if (i !== t.i) return c; if (!up.file) return { ...c, origTry: today }; if (i === 0) imgFile = imgFile || up.file; const mt = c.meta || {}, { inch, ...rest } = up;
+            return { ...c, ...rest, ...(c.dd ? { dd: c.dd, ddAt: c.ddAt, ddSrc: c.ddSrc } : {}), ...(inch && !mt.size ? { meta: { ...mt, size: inch } } : {}) }; });
+          return { ...m, colors: cs, ...(imgFile ? { imgFile } : {}) }; }) }));
+        await sleep(150); }
+      this.setState({ odSt: { msg: tx(`Done · ${found} of ${targets.length} designs matched to their original files in Google Drive.`, `పూర్తి · ${targets.length} లో ${found} డిజైన్లకు Google Drive లో అసలు ఫైళ్లు దొరికాయి.`) } });
+    } catch (e) { this.setState({ odSt: { msg: tx('Google Drive search stopped: ', 'Google Drive వెతకడం ఆగింది: ') + ((e && e.message) || e) } }); }
+    finally { this._odBusy = false; }
+  }
+  async gMetaRead(fname, src, force, idx) {
+    const b = this.state.biz, key = String(b.gemKey || '').trim(), model = String(b.gemModel || '').trim() || 'gemini-3.8-flash';
+    const put = p => this.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, colors: x.gEdit.colors.map((c, ci) => (idx != null ? ci === idx : (fname && (c.ddFile === fname || c.file === fname || (x.gEdit.imgFile === fname && c === x.gEdit.colors[0])))) ? { ...c, meta: { ...(c.meta || {}), ...p } } : c), dirty: true } } : null);
+    let im; try { im = await skImgB64(typeof src === 'string' && !/^(data|blob):/.test(src) ? await this.gImgBlob(src) : src, 2000); } catch (e) { put({ st: 'err', err: tx('could not open the picture', 'చిత్రం తెరవలేకపోయాం') }); return; }
     const inch = typeof src !== 'string' ? await skJpgInches(src, im.w, im.h) : '';
     put({ px: im.w + ' × ' + im.h + ' px', ...(inch ? { size: inch } : {}) });
     if (!key) { put({ st: 'nokey' }); return; }
     put({ st: 'reading', err: '' });
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: SK_META_PROMPT + (fname ? `\n\nFile name (hint only): ${fname}` : '') }, { inline_data: { mime_type: 'image/jpeg', data: im.b64 } }] }], generationConfig: { responseMimeType: 'application/json' } }) });
-      const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || ('Gemini error ' + r.status));
-      const t = (((j.candidates || [])[0] || {}).content || {}).parts || [], raw = t.map(x => x.text || '').join(''), o = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
-      const S = v => v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v).trim();
-      const out = { occasion: SK_OCC_META.includes(o.occasion) ? o.occasion : (S(o.occasion) || 'Unclear'), occasionNote: S(o.occasionNote), rating: Math.max(0, Math.min(5, Math.round(Number(o.rating) || 0))) || '', language: S(o.language), organization: S(o.organization), organizationTe: S(o.organizationTe), place: S(o.place), placeTe: S(o.placeTe), eventDates: S(o.eventDates), withPhoto: o.withPhoto === true ? 'Yes' : o.withPhoto === false ? 'No' : '', eventDetails: S(o.eventDetails), imagery: (Array.isArray(o.imagery) ? o.imagery : []).filter(x => SK_IMAGERY.includes(x)), additional: S(o.additional), st: 'ok', by: 'Gemini', at: new Date().toISOString() };
+      const out = await this.gemMeta(key, model, fname, im.b64);
       put(out);
     } catch (e) { const m = (e && e.message) || String(e); put({ st: 'err', err: /failed to fetch|networkerror|load failed/i.test(m) ? tx('could not reach Google Gemini. This preview window blocks outside connections; it works on saikiranmementos.com. If it happens there, check the internet and the key’s website restrictions in Google AI Studio.', 'Google Gemini చేరలేకపోయాం. ఈ ప్రివ్యూ బయటి కనెక్షన్లను అడ్డుకుంటుంది; saikiranmementos.com లో పనిచేస్తుంది.') : m }); }
   }
@@ -6426,13 +6547,16 @@ class Component extends DCLogic {
               editLbl: tx('Edit selection', 'ఎంపిక మార్చండి'), renderLbl: tx('Generate render', 'రెండర్ తయారు చేయండి'), renderTip: tx('Opens Memento Studio with this design on the top plate and its product ID in Download package', 'ఈ డిజైన్‌ను టాప్ ప్లేట్‌పై, ప్రోడక్ట్ IDని డౌన్‌లోడ్ ప్యాకేజ్‌లో పెట్టి మెమెంటో స్టూడియో తెరుస్తుంది'), rmLbl: tx('Remove model', 'మోడల్ తీసివేయి'), szLbl: tx('Sizes', 'సైజ్‌లు'), bLbl: tx('Bases', 'బేస్‌లు'), noIdTx: tx('No IDs yet — press Edit selection and choose sizes and bases.', 'ఇంకా IDలు లేవు — ఎంపిక మార్చండి నొక్కి సైజ్‌లు, బేస్‌లు ఎంచుకోండి.') },
             d: { isNew, has: !isNew, img: (card && card.imgStyle) || { display: 'none' }, upFile: (cur === 0 ? g.imgFile : ((g.colors[cur] || {}).file)) || '', ...(() => { const cc = g.colors[cur] || {}, cut = (() => { const d = new Date(); d.setMonth(d.getMonth() - 6); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
                 const mt = cc.meta || {}, fname = cc.ddFile || cc.file || (cur === 0 ? g.imgFile : '') || '', setM = p => self.setState(x => { if (!x.gEdit) return null; const G = x.gEdit; return { gEdit: { ...G, colors: G.colors.map((c2, j) => j === cur ? { ...c2, meta: { ...(c2.meta || {}), ...p, edited: true } } : c2), dirty: true } }; });
-                const fld = (k, l, ph, area) => ({ k, l, v: mt[k] == null ? '' : String(mt[k]), ph: ph || '', area: !!area, line: !area, on: e => setM({ [k]: e.target.value }) });
+                const teK = { organization: 'organizationTe', place: 'placeTe' }, teAuto = mt.teAuto || {};
+                const autoTe = (k, v) => { const tk = teK[k]; if (!tk || (mt[tk] && !teAuto[tk])) return; clearTimeout(self._teT); self._teT = setTimeout(async () => { const key = String(self.state.biz.gemKey || '').trim(); if (!key || !String(v).trim()) return; try { const te = await self.gemTe(key, String(self.state.biz.gemModel || '').trim() || 'gemini-3.8-flash', { [k]: v }); const val = te[tk]; if (!val) return;
+                    self.setState(x => { if (!x.gEdit) return null; const G = x.gEdit; return { gEdit: { ...G, colors: G.colors.map((c2, j) => { if (j !== cur) return c2; const m2 = c2.meta || {}; if (m2[tk] && !(m2.teAuto || {})[tk]) return c2; return { ...c2, meta: { ...m2, [tk]: val, teAuto: { ...(m2.teAuto || {}), [tk]: 1 } } }; }), dirty: true } }; }); } catch (e) {} }, 1200); };
+                const fld = (k, l, ph, area) => ({ k, l, v: mt[k] == null ? '' : String(mt[k]), ph: ph || '', area: !!area, line: !area, on: e => { const v = e.target.value; setM({ [k]: v, ...(k === 'organizationTe' || k === 'placeTe' ? { teAuto: { ...teAuto, [k]: 0 } } : {}) }); autoTe(k, v); } });
                 const meta = { head: tx('Design details', 'డిజైన్ వివరాలు'), sub: tx('Read from the design automatically; edit anything. Saved with this design for search, filters and catalogues.', 'డిజైన్ నుండి తనంతట అదే చదువుతుంది; ఏదైనా మార్చుకోవచ్చు.'),
                   reading: mt.st === 'reading', readingTx: tx('Reading the design…', 'డిజైన్ చదువుతోంది…'), err: mt.st === 'err' ? tx('Could not read: ', 'చదవలేకపోయాం: ') + (mt.err || '') : '',
                   needKey: !String(s.biz.gemKey || '').trim() && s.role !== 'staff', keyTx: tx('To fill these automatically, add your Google Gemini API key in Settings → Connections.', 'ఇవి తనంతట అదే నింపడానికి Settings → Connections లో Gemini API కీ ఇవ్వండి.'), goKey: () => self.setState(x => ({ gEdit: x.gEdit ? { ...x.gEdit, optOpen: false } : x.gEdit, section: 'settings', setTab: 'conn' })), goKeyLbl: tx('Open settings', 'సెట్టింగ్స్ తెరవండి'), keyPh: 'AIza… or AQ.…', keyVal: s.gemKeyIn || '', onKey: e => self.setState({ gemKeyIn: e.target.value }),
                   saveKey: () => { const k = String(self.state.gemKeyIn || '').trim(); if (!/^[\w.-]{30,}$/.test(k)) return self.flash(tx('That doesn’t look like an API key', 'ఇది API కీలా లేదు')); self.setState(x => ({ biz: { ...x.biz, gemKey: k }, gemKeyIn: '' }), () => { self.flash(tx('Gemini key saved', 'Gemini కీ సేవ్ అయింది')); const f0 = (self._dFiles || {})[fname]; self.gMetaRead(fname, f0 || cc.img || (cur === 0 ? g.img : ''), true); }); }, saveKeyLbl: tx('Save key', 'కీ సేవ్'),
                   canRead: !!String(s.biz.gemKey || '').trim() && !!(cc.img || (cur === 0 && g.img)), readLbl: mt.st === 'ok' ? tx('Read again', 'మళ్ళీ చదవండి') : tx('Read design', 'డిజైన్ చదవండి'),
-                  read: () => { const f0 = (self._dFiles || {})[fname]; self.gMetaRead(fname, f0 || cc.img || (cur === 0 ? g.img : ''), true); },
+                  read: () => { const f0 = (self._dFiles || {})[fname]; self.gMetaRead(fname, f0 || cc.img || (cur === 0 ? g.img : ''), true, cur); },
                   by: mt.st === 'ok' ? tx('Read by Gemini', 'Gemini చదివింది') + (mt.edited ? tx(' · edited', ' · మార్చారు') : '') : '',
                   occOpts: [{ v: '', l: tx('Occasion…', 'సందర్భం…') }, ...SK_OCC_META.map(o => ({ v: o, l: o })), ...(mt.occasion && !SK_OCC_META.includes(mt.occasion) ? [{ v: mt.occasion, l: mt.occasion }] : [])], occ: mt.occasion || '', onOcc: e => setM({ occasion: e.target.value }), occLbl: tx('Occasion', 'సందర్భం'),
                   rateLbl: tx('Model rating', 'మోడల్ రేటింగ్'), stars: [1, 2, 3, 4, 5].map(n => ({ n, on: Number(mt.rating) >= n, pick: () => setM({ rating: Number(mt.rating) === n ? '' : n }), st: { width: 30, height: 30, border: 0, background: 'transparent', padding: 0, cursor: 'pointer', fontSize: 22, lineHeight: '30px', color: Number(mt.rating) >= n ? '#e0a100' : 'var(--color-neutral-300)' } })),

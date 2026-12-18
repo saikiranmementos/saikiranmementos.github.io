@@ -870,6 +870,10 @@
                 <span style="font-weight:600">Watermark</span>
                 <button role="switch" onClick="{{ tg.wmOn.onClick }}" style="width:34px; height:20px; flex:none; padding:2px; border:0; border-radius:999px; cursor:pointer; background:{{ tg.wmOn.bg }}"><span style="display:block; width:16px; height:16px; border-radius:50%; background:{{ tg.wmOn.k }}; transform:{{ tg.wmOn.x }}; transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,0.25)"></span></button>
               </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; padding-top:8px">
+                <span style="display:flex;flex-direction:column;gap:1px"><span style="font-weight:600">3D watermark</span><span style="font-size:11px;color:var(--ms-muted);font-weight:400">Adds the same watermark to the top plate in 3D downloads</span></span>
+                <button role="switch" onClick="{{ tg.wm3d.onClick }}" style="width:34px; height:20px; flex:none; padding:2px; border:0; border-radius:999px; cursor:pointer; background:{{ tg.wm3d.bg }}"><span style="display:block; width:16px; height:16px; border-radius:50%; background:{{ tg.wm3d.k }}; transform:{{ tg.wm3d.x }}; transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,0.25)"></span></button>
+              </div>
               <sc-if value="{{ wmOn }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex; flex-direction:column; gap:12px">
                   <div style="display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center; gap:8px">
@@ -1292,7 +1296,7 @@ const DEF = {
   exposure: 1, shadow: 0.35, light: -30, bg: 'p09', bgScale: 100, bgAuto: true, bgX: 0, bgY: 0, bgBlur: 0, bgFlip: false, backPrint: 'design', savedViews: [], floor: 'none', floorScale: 100, floorDepth: 12, floorFade: 4, floorX: 0, floorY: 0, floorReflOn: false, floorRefl: 35, floorReflBlur: 3, floorTone: 100,
   exportPreset: 'sq1080', customW: 1600, customH: 1600, savedSizes: [], exportFormat: 'jpeg',
   pkgPreset: 'sq2000', pkgW: 2000, pkgH: 2000, pkgFmt: 'jpeg', pkgViews: ['front', 'back', 'sideL', 'sideR', 'topdown', 'bottom', 'isoL', 'isoR'], pkgGLB: true, pkgCur: false, pkgSkip: [], pkgId: (() => { try { return localStorage.getItem('memento3d.pkgId') || ''; } catch (e) { return ''; } })(),
-  wmOn: false, wmLine1: 'SAI KIRAN', wmLine2: 'wood works & Mementos', wmStyle: 'tiled', wmTone: 'light', wmOpacity: 28, wmSize: 100,
+  wmOn: false, wm3d: false, wmLine1: 'SAI KIRAN', wmLine2: 'wood works & Mementos', wmStyle: 'tiled', wmTone: 'light', wmOpacity: 28, wmSize: 100,
   uiTheme: 'studio', viewMode: 'studio',
   privOn: false, privArea: 'all', privStyle: 'blur', privAmount: 60, privRegions: [], privTool: 'rect',
 };
@@ -1323,7 +1327,7 @@ const DEFAULT_META = {
 };
 const PLATE_RESET = 'memento3d.plateReset.v2';
 const DEFAULTS_RESET = 'memento3d.defaultsReset.v1';
-const APP_VERSION = '2026.12.18-203';
+const APP_VERSION = '2026.12.18-206';
 // adjustable options per section: what "Reset" restores (selections like base, backdrop, floor, plate image, watermark text are kept)
 const GROUPS = {
   base: ['baseFinish', 'baseColor', 'glitter', 'trimColor', 'stickerOn', 'stickerSides', 'stickerFill', 'nameOn', 'nameFont', 'nameInk', 'nameSize', 'upAxis', 'units', 'baseYaw'],
@@ -1334,7 +1338,7 @@ const GROUPS = {
   light: ['exposure', 'shadow', 'light'],
   backdrop: ['bgScale', 'bgAuto', 'bgX', 'bgY', 'bgBlur', 'bgFlip', 'floorScale', 'floorDepth', 'floorFade', 'floorX', 'floorY', 'floorTone', 'floorReflOn', 'floorRefl', 'floorReflBlur'],
   privacy: ['privArea', 'privStyle', 'privAmount', 'privTool'],
-  export: ['exportFormat', 'customW', 'customH', 'wmStyle', 'wmTone', 'wmOpacity', 'wmSize'],
+  export: ['exportFormat', 'customW', 'customH', 'wmStyle', 'wmTone', 'wmOpacity', 'wmSize', 'wm3d'],
 };
 const ADJ = [].concat(...Object.values(GROUPS));
 // blank stand-in plate so no customer artwork ships with the tool
@@ -2013,7 +2017,7 @@ class Component extends DCLogic {
         const plate = id === 'plate', on = ks.some(k => this.isChanged(k)) || (plate && !!s.plateName);
         return [id, { on, off: !on, op: on ? 1 : 0.45, go: () => { this.resetKeys(ks); if (plate) this.clearPlate(); } }];
       })),
-      tg: { sheetOn: this.tog('sheetOn'), softShadow: this.tog('softShadow'), bgAuto: this.tog('bgAuto'), bgFlip: this.tog('bgFlip'), privOn: this.tog('privOn'), wmOn: this.tog('wmOn'), floorReflOn: this.tog('floorReflOn') },
+      tg: { sheetOn: this.tog('sheetOn'), softShadow: this.tog('softShadow'), bgAuto: this.tog('bgAuto'), bgFlip: this.tog('bgFlip'), privOn: this.tog('privOn'), wmOn: this.tog('wmOn'), wm3d: this.tog('wm3d'), floorReflOn: this.tog('floorReflOn') },
       floorReflOn: !!s.floorReflOn,
       reflSliders: [this.slider('floorRefl', 'Strength', 0, 100, 1, '%'), this.slider('floorReflBlur', 'Blur', 0, 20, 0.5, ' px')],
       resetAll: () => { const keep = { baseId: s.baseId, uiTheme: s.uiTheme, savedViews: s.savedViews, pkgId: s.pkgId }; this.setState({ ...DEF, ...keep, showSettings: false, edits: {} }); if (this.engine) setTimeout(() => { this.setState(this.engine.suggestion()); this.engine.view('front'); }, 0); },

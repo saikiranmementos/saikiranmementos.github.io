@@ -997,7 +997,10 @@ export async function createEngine(el, cb = {}) {
     content.traverse(o => { [].concat(o.material || []).forEach(m => { if (!m || !m.map || !m.map.isDataTexture || !m.map.userData.canvas || m.map.userData._x) return; const dt = m.map, ct = new THREE.CanvasTexture(dt.userData.canvas);
       ct.colorSpace = dt.colorSpace; ct.wrapS = dt.wrapS; ct.wrapT = dt.wrapT; ct.repeat.copy(dt.repeat); ct.offset.copy(dt.offset); ct.needsUpdate = true; dt.userData._x = 1; m.map = ct;
       swaps.push([{ restore: () => { m.map = dt; delete dt.userData._x; ct.dispose(); } }, null]); }); });
-    texs.forEach(t => { const im = t.image; if (!im || t.isDataTexture || t.isCompressedTexture || !(im.width > 0)) return; try { const w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = hh; c.getContext('2d').drawImage(im, 0, 0, w, hh); swaps.push([t, im]); t.image = c; } catch (e) {} });
+    // "3D watermark" (Studio › Export): the top-plate print picture in the 3D file carries the same watermark as exported images;
+    // only the plate's picture changes — geometry, materials and finish stay exactly as rendered
+    const wmTex = new Set(); if (P && P.wm3d) content.traverse(o => { [].concat(o.material || []).forEach(m => { if (m && m.name === 'PlatePrint' && m.map) wmTex.add(m.map); }); });
+    texs.forEach(t => { const im = t.image; if (!im || t.isDataTexture || t.isCompressedTexture || !(im.width > 0)) return; try { const w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, c = document.createElement('canvas'); c.width = w; c.height = hh; const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, hh); if (wmTex.has(t)) g.drawImage(makeWatermark(w, hh), 0, 0); swaps.push([t, im]); t.image = c; if (wmTex.has(t)) t.needsUpdate = true; } catch (e) {} });
     try { return await new GLTFExporter().parseAsync(content, { binary: true, maxTextureSize: Math.min(4096, renderer.capabilities.maxTextureSize || 4096) }); }
     finally { swaps.forEach(([t, im]) => { if (t.restore) t.restore(); else t.image = im; }); }
   }

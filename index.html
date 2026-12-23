@@ -3506,7 +3506,7 @@ const OLD_EM = {
   Ready: { subject: 'Order {order} is ready for pickup', body: 'Dear {name},\n\nYour order {order} ({item}) is ready. Balance to pay: {balance}.\n\nమీ ఆర్డర్ {order} సిద్ధంగా ఉంది.' + EM_SIGN },
   Delivered: { subject: 'Thank you – order {order} delivered', body: 'Dear {name},\n\nYour order {order} has been delivered. Thank you for choosing us!\n\nధన్యవాదాలు {name} గారు!' + EM_SIGN }
 };
-const APP_VER = '2026.12.23-231';
+const APP_VER = '2026.12.23-232';
 const WA_SIGN = '\n\n— *Sai Kiran Wood Works & Mementos*, Jinnuru.';
 const SIG_ADDR = 'Jinnuru, West Godavari, Andhra Pradesh', SIG_PH = '+91 98490 76616 (Proprietor), +91 89191 07529 (Orders & support), +91 80741 88064 (Design & order processing)';
 const skNoSig = t => String(t || '').replace(/\s*(?:Warm\s+)?Regards,?\s*\n\s*Sai Kiran Wood Works[\s\S]*$/i, '').replace(/\s+$/, '');
@@ -4188,6 +4188,7 @@ const skDdName = n => String(n || '').toLowerCase().replace(/\.(jpe?g|png|psd|ti
 const skDdFull = n => String(n || '').toLowerCase().replace(/\.(jpe?g|png|psd|tiff?|pdf|cdr|ai)$/i, '').replace(/[^a-z0-9\u0C00-\u0C7F]+/g, ' ').trim();
 const skDdId = v => { const m = /m\s*0*(\d{1,4})/i.exec(String(v || '')); return m ? 'M' + String(+m[1]).padStart(2, '0') : ''; };
 // which Design-details fields a colour version still needs
+const TE_CH = /[\u0C00-\u0C7F]/, teKey = v => String(v || '').toLowerCase().replace(/\(\s*check\s*\)/g, ' ').replace(/[^a-z0-9\u0C00-\u0C7F]+/g, ' ').trim(), teNo = v => /^(|-+|not shown|n\/?a|none)$/i.test(String(v || '').trim());
 const DD_NEED = [['rating', 'Model rating'], ['occasion', 'Occasion'], ['organization', 'Organization'], ['organizationTe', 'Organization (Telugu)'], ['place', 'Place'], ['placeTe', 'Place (Telugu)'], ['eventDates', 'Event dates'], ['size', 'Size'], ['language', 'Language'], ['withPhoto', 'Design with photo']];
 function skDdStatus(mt) { mt = mt || {}; const has = k => mt[k] != null && String(Array.isArray(mt[k]) ? mt[k].join('') : mt[k]).trim() !== '';
   // place and event dates are often not printed on a design, so they are optional; Telugu names only when the design is in Telugu
@@ -5986,10 +5987,20 @@ msAcct() { return this.state.role === 'staff' ? String(this.state.staffMe || '')
       else if (k === 'rating') { const n = Math.round(Number(v) * 10) / 10; if (n >= 1 && n <= 5) out[k] = n; }
       else if (k === 'size') { const z = /([\d.]+)\s*[×x*]\s*([\d.]+)/i.exec(v); out[k] = (z && skStdSize(+z[1], +z[2], 0.12)) || v; }
       else out[k] = v; });
+    [['organization', 'organizationTe'], ['place', 'placeTe']].forEach(([en, te]) => { if (!out[en] || TE_CH.test(out[te] || '')) return; const v = this.teSheet(en, out[en]); if (v) { out[te] = v; (out._teD = out._teD || []).push(te); } else if (out[te] && teKey(out[te]) === teKey(out[en])) delete out[te]; }); // English written in the Telugu column is not Telugu
     { const v = X.g(hit.r, 'dd'), z = /^(\d{4})-(\d\d)-(\d\d)/.exec(v) || /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(v); if (z) out._dd = z[1].length === 4 ? `${z[1]}-${z[2]}-${z[3]}` : `${z[3]}-${z[2].padStart(2, '0')}-${z[1].padStart(2, '0')}`; }
     return out; }
+  // English name → the Telugu written for the same name anywhere in the owner's spreadsheet (the most used spelling); '' when it has none
+  teSheet(kind, text) {
+    const X = this.ddRows(), t = String(text || '').trim(); if (!X || !t) return '';
+    if (!X.te) { X.te = {}; [['organization', 'organizationTe'], ['place', 'placeTe']].forEach(([en, te]) => { const n = {}; X.list.forEach(o => { const k = teKey(X.g(o.r, en)), v = X.g(o.r, te); if (k && TE_CH.test(v)) { n[k] = n[k] || {}; n[k][v] = (n[k][v] || 0) + 1; } }); X.te[en] = new Map(Object.entries(n).map(([k, c]) => [k, Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]])); }); }
+    const M = X.te[kind], P = X.te.place, one = M && M.get(teKey(t)); if (one) return one; if (!M) return '';
+    const parts = t.split(',').map(x => x.trim()).filter(Boolean); if (parts.length < 2) return '';
+    if (kind === 'place') { const l = parts.map(x => P.get(teKey(x))); return l.every(Boolean) ? l.join(', ') : ''; } // "Koderu, Bhimavaram"
+    const pl = P.get(teKey(parts[parts.length - 1])), og = M.get(teKey(parts.slice(0, -1).join(', '))); return pl && og ? (og.includes(pl) ? og : og + ', ' + pl) : ''; // "Lions Club, Palakollu"
+  }
   // put a spreadsheet row into one colour version (its Designed date goes on the colour itself, only when empty)
-  ddPut(mid, i, hit) { const { _dd, ...meta } = hit; this.metaSet(mid, i, { ...meta, ...(meta.rating ? { rateBy: '' } : {}), st: 'ok', by: 'Spreadsheet', sheetMiss: '', err: '', at: new Date().toISOString() });
+  ddPut(mid, i, hit) { const { _dd, _teD, ...meta } = hit; if (_teD) { const c0 = ((((this.state.gallery || []).find(m => m && m.id === mid) || {}).colors || [])[i] || {}).meta || {}; _teD.forEach(k => { if (TE_CH.test(c0[k] || '')) delete meta[k]; }); } this.metaSet(mid, i, { ...meta, ...(meta.rating ? { rateBy: '' } : {}), st: 'ok', by: 'Spreadsheet', sheetMiss: '', err: '', at: new Date().toISOString() });
     if (_dd) this.setState(x => ({ gallery: x.gallery.map(m => m.id !== mid ? m : { ...m, colors: (m.colors || []).map((c, j) => j !== i || !c || (c.dd && c.ddSrc !== 'Spreadsheet') ? c : { ...c, dd: _dd, ddSrc: 'Spreadsheet' }) }) })); }
   async ddSheetLoad(f) {
     if (!f) return; this.setState({ ddMsg: tx('Reading the spreadsheet…', 'స్ప్రెడ్‌షీట్ చదువుతున్నాం…') });
@@ -6016,21 +6027,34 @@ msAcct() { return this.state.role === 'staff' ? String(this.state.staffMe || '')
       const t = (((j.candidates || [])[0] || {}).content || {}).parts || [], raw = t.map(x => x.text || '').join(''), o = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
       const S = v => v == null ? '' : Array.isArray(v) ? v.join(', ') : String(v).trim();
       const out = { occasion: SK_OCC_META.includes(o.occasion) ? o.occasion : (S(o.occasion) || 'Unclear'), occasionNote: S(o.occasionNote), rating: Math.max(0, Math.min(5, Math.round((Number(o.rating) || 0) * 10) / 10)) || '', language: S(o.language), organization: S(o.organization), organizationTe: S(o.organizationTe), place: S(o.place), placeTe: S(o.placeTe), eventDates: S(o.eventDates), withPhoto: o.withPhoto === true ? 'Yes' : o.withPhoto === false ? 'No' : '', eventDetails: S(o.eventDetails), imagery: (Array.isArray(o.imagery) ? o.imagery : []).filter(x => SK_IMAGERY.includes(x)), additional: S(o.additional), st: 'ok', by: 'Gemini', at: new Date().toISOString() };
-    if ((out.organization && !out.organizationTe) || (out.place && !out.placeTe)) { try { const te = await this.gemTe(key, model, out); if (!out.organizationTe && te.organizationTe) out.organizationTe = te.organizationTe; if (!out.placeTe && te.placeTe) out.placeTe = te.placeTe; } catch (e) {} }
+    if ((out.organization && !out.organizationTe) || (out.place && !out.placeTe)) { try { const te = await this.teMany({ organization: out.organizationTe ? '' : out.organization, place: out.placeTe ? '' : out.place }); if (!out.organizationTe && te.organizationTe) out.organizationTe = te.organizationTe; if (!out.placeTe && te.placeTe) out.placeTe = te.placeTe; } catch (e) {} }
     return out;
   }
   // English organisation / place → Telugu, written the way local signboards and mementos write them
-  // English → Telugu for one field: Gemini when a key is set and today's reads are left, otherwise the shop's server (Google Translate, free)
-  async toTe(kind, text) {
-    const b = this.state.biz, key = String(b.gemKey || '').trim(), tk = kind === 'place' ? 'placeTe' : 'organizationTe';
-    if (key && this.gemLeft() > 0) { try { const r = await this.gemTe(key, String(b.gemModel || '').trim() || 'gemini-3.8-flash', { [kind]: text }); if (r[tk]) return r[tk]; } catch (e) {} }
-    const gk = (this.secGet('gkey') || {}).k || '', stok = this.secGet('stok') || ''; if (gk || stok) { const j = await this.srvCall('te', { text, key: gk, stok }); if (j && j.te) return String(j.te).trim(); }
-    return '';
+  // English → Telugu, in this order: 1 the owner's spreadsheet (at once), 2 a translation made before on this device (at once),
+  // 3 translation: Gemini and the shop's server (Google Translate) are asked together; Gemini's wording is used when it comes
+  // within 4 seconds, otherwise whichever answers first. fresh = the ↻ button: skip what is already filled in and ask again
+  async toTe(kind, text, fresh) { const r = await this.teMany({ [kind]: text }, fresh); return r[kind + 'Te'] || ''; }
+  teFast(kind, text) { const v = this.teSheet(kind, text); if (v) return v; const c = lsJ('sk_te', {}) || {}; return c[kind[0] + '|' + teKey(text)] || ''; }
+  teKeep(kind, text, te) { if (!TE_CH.test(te || '')) return; const c = lsJ('sk_te', {}) || {}, k = kind[0] + '|' + teKey(text); delete c[k]; c[k] = te; const ks = Object.keys(c); ks.slice(0, Math.max(0, ks.length - 400)).forEach(q => delete c[q]); lsSet('sk_te', c); }
+  async teMany(src, fresh) {
+    const out = {}, ask = {}; ['organization', 'place'].forEach(k => { const t = String((src || {})[k] || '').trim(); if (teNo(t)) return; if (TE_CH.test(t)) { out[k + 'Te'] = t; return; } const v = fresh ? '' : this.teFast(k, t); if (v) out[k + 'Te'] = v; else ask[k] = t; });
+    const ks = Object.keys(ask); if (!ks.length) return out;
+    const b = this.state.biz, key = String(b.gemKey || '').trim(), gk = (this.secGet('gkey') || {}).k || '', stok = this.secGet('stok') || '', wait = ms => new Promise(r => setTimeout(() => r(null), ms));
+    const clean = r => { const o = {}; ks.forEach(k => { const v = String((r || {})[k + 'Te'] || '').trim(); if (TE_CH.test(v)) o[k + 'Te'] = v; }); return Object.keys(o).length ? o : null; };
+    const keep = r => { if (r) ks.forEach(k => this.teKeep(k, ask[k], r[k + 'Te'])); return r; };
+    const gem = key && this.gemLeft() > 0 ? this.gemTe(key, String(b.gemModel || '').trim() || 'gemini-3.8-flash', ask).then(clean).then(keep).catch(() => null) : Promise.resolve(null);
+    const srv = gk || stok ? Promise.all(ks.map(k => this.srvCall('te', { text: ask[k], key: gk, stok }).then(j => [k + 'Te', (j && j.te) || '']))).then(l => clean(Object.fromEntries(l))).catch(() => null) : Promise.resolve(null);
+    const any = Promise.race([gem.then(r => r || srv), srv.then(r => r || gem), wait(15000)]); // first real answer of the two
+    let r = await Promise.race([gem, wait(4000)]); if (!r) { r = await any; if (r) ks.forEach(k => { if (!this.teFast(k, ask[k])) this.teKeep(k, ask[k], r[k + 'Te']); }); }
+    if (r && ks.some(k => !r[k + 'Te'])) { const r2 = await Promise.race([srv, wait(4000)]); r = { ...(r2 || {}), ...r }; }
+    return { ...out, ...(r || {}) };
   }
   async gemTe(key, model, src) {
     if (this.gemLeft() <= 0) throw new Error('limit'); this.gemUse();
     const ask = { organization: String(src.organization || '').trim(), place: String(src.place || '').trim() };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Write these in Telugu script exactly as they would appear on a memento or signboard in Andhra Pradesh. Transliterate personal and place names; translate common words (Government, College, School, High School, Temple, Association, Club, Church, Society, Mandal, District) into their usual Telugu forms. Keep abbreviations like Z.P.H.S. or S.R.K.R. as Telugu letters (జి.ప.ఉ.పా., ఎస్.ఆర్.కె.ఆర్.). Reply only with JSON {"organizationTe": "...", "placeTe": "..."}; use "" for an empty input.\n\n' + JSON.stringify(ask) }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+    const call = low => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Write these in Telugu script exactly as they would appear on a memento or signboard in Andhra Pradesh. Transliterate personal and place names; translate common words (Government, College, School, High School, Temple, Association, Club, Church, Society, Mandal, District) into their usual Telugu forms. Keep abbreviations like Z.P.H.S. or S.R.K.R. as Telugu letters (జి.ప.ఉ.పా., ఎస్.ఆర్.కె.ఆర్.). Reply only with JSON {"organizationTe": "...", "placeTe": "..."}; use "" for an empty input.\n\n' + JSON.stringify(ask) }] }], generationConfig: { responseMimeType: 'application/json', ...(low ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) } }) });
+    let r = await call(true); if (r.status === 400) r = await call(false); // short thinking = a quick answer; older models don't know the setting
     const j = await r.json(); if (!r.ok) throw new Error((j && j.error && j.error.message) || ('Gemini error ' + r.status));
     const raw = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(x => x.text || '').join(''), o = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
     return { organizationTe: ask.organization ? String(o.organizationTe || '').trim() : '', placeTe: ask.place ? String(o.placeTe || '').trim() : '' };
@@ -6055,8 +6079,7 @@ msAcct() { return this.state.role === 'staff' ? String(this.state.staffMe || '')
         this.metaBgOne(m.id, i, c.origId ? 'https://drive.google.com/file/d/' + c.origId + '/view' : src, c.ddFile || c.file || (i === 0 ? m.imgFile : '') || '').finally(() => { this._metaBusy = false; this.forceUpdate(); }); return; } }
   }
   async metaTeOne(mid, i, mt) {
-    const b = this.state.biz, key = String(b.gemKey || '').trim(), model = String(b.gemModel || '').trim() || 'gemini-3.8-flash';
-    try { const te = await this.gemTe(key, model, mt); this.setState(x => ({ gallery: x.gallery.map(m => m.id !== mid ? m : { ...m, colors: (m.colors || []).map((c, j) => { if (j !== i) return c; const o = c.meta || {}; return { ...c, meta: { ...o, ...(!o.organizationTe && te.organizationTe ? { organizationTe: te.organizationTe } : {}), ...(!o.placeTe && te.placeTe ? { placeTe: te.placeTe } : {}) } }; }) }) })); } catch (e) {}
+    try { const te = await this.teMany({ organization: mt.organizationTe ? '' : mt.organization, place: mt.placeTe ? '' : mt.place }); this.setState(x => ({ gallery: x.gallery.map(m => m.id !== mid ? m : { ...m, colors: (m.colors || []).map((c, j) => { if (j !== i) return c; const o = c.meta || {}; return { ...c, meta: { ...o, ...(!o.organizationTe && te.organizationTe ? { organizationTe: te.organizationTe } : {}), ...(!o.placeTe && te.placeTe ? { placeTe: te.placeTe } : {}) } }; }) }) })); } catch (e) {}
   }
   // spreadsheet first; whatever its row leaves empty is read from the design by Google Gemini (only the empty fields are filled)
   async metaGapsOne(mid, i, src, cur, onPut) {
@@ -6192,6 +6215,10 @@ msAcct() { return this.state.role === 'staff' ? String(this.state.staffMe || '')
     else if (oldId && oldId !== keptId) this.origDrop(this.state.gEdit.no, oldId);
   }
   async origDrop(no, oldId) { const mid = 'M' + String(no || '').padStart(2, '0'); try { const dir = await this.gModelDir(mid), o = await this.gFetch(G_DRIVE + '/files/' + oldId + '?fields=id,parents,description,trashed'); if (o && !o.trashed && (o.parents || []).includes(dir) && String(o.description || '').startsWith('SK-' + mid)) await this.gFetch(G_DRIVE + '/files/' + oldId + '?fields=id', { method: 'PATCH', body: JSON.stringify({ trashed: true }) }); } catch (e) {} }
+  async teGap(ci, mt, soft) {
+    const need = { organization: mt.organizationTe ? '' : mt.organization, place: mt.placeTe ? '' : mt.place }, busy = v => this.setState(x => ({ teBusy: { ...(x.teBusy || {}), ...(need.organization ? { organizationTe: v } : {}), ...(need.place ? { placeTe: v } : {}) } })); busy(true);
+    try { const te = await this.teMany(need), cur = ((((this.state.gEdit || {}).colors || [])[ci]) || {}).meta || {}, q = {}; if (te.organizationTe && cur.organization === mt.organization) q.organizationTe = te.organizationTe; if (te.placeTe && cur.place === mt.place) q.placeTe = te.placeTe; if (Object.keys(q).length) soft(q); } catch (e) {} busy(false);
+  }
   async gMetaRead(fname, src, force, idx) {
     const b = this.state.biz, key = String(b.gemKey || '').trim(), model = String(b.gemModel || '').trim() || 'gemini-3.8-flash';
     const put = p => this.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, colors: x.gEdit.colors.map((c, ci) => (idx != null ? ci === idx : (fname && (c.ddFile === fname || c.file === fname || (x.gEdit.imgFile === fname && c === x.gEdit.colors[0])))) ? { ...c, meta: { ...(c.meta || {}), ...p } } : c), dirty: true } } : null);
@@ -6199,7 +6226,9 @@ msAcct() { return this.state.role === 'staff' ? String(this.state.staffMe || '')
     const inch = typeof src !== 'string' ? await skJpgInches(src, im.w, im.h) : '';
     put({ px: im.w + ' × ' + im.h + ' px', ...(inch ? { size: inch } : {}) });
     { const G = this.state.gEdit || {}, ci = idx != null ? idx : (G.colors || []).findIndex((c, i) => c && (c.ddFile === fname || c.file === fname || (i === 0 && G.imgFile === fname))), mid = G.no ? 'M' + String(G.no).padStart(2, '0') : '', hit = this.ddFind(fname, mid, ci >= 0 && G.colors[ci] ? G.colors[ci].c : '');
-      if (hit) { const { _dd, ...hm } = hit; put({ ...hm, st: 'ok', by: 'Spreadsheet', sheetMiss: '', err: '', at: new Date().toISOString() }); if (key && src) this.metaGapsOne('', 0, src, hm, q => put(q)); if (_dd && ci >= 0) this.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, colors: x.gEdit.colors.map((c, j) => j !== ci || !c || c.dd ? c : { ...c, dd: _dd, ddSrc: 'Spreadsheet' }) } } : null); return; }
+      if (hit) { const { _dd, _teD, ...hm } = hit; const c1 = ((ci >= 0 && G.colors[ci]) || {}).meta || {}; (_teD || []).forEach(k => { if (TE_CH.test(c1[k] || '') && (c1.edF || {})[k] && !(c1.teAuto || {})[k]) delete hm[k]; });
+        const soft = q => this.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, colors: x.gEdit.colors.map((c, j) => { if (j !== ci || !c) return c; const m0 = c.meta || {}, o = {}; Object.keys(q).forEach(k => { const v = m0[k]; if (['gemGap', 'gemFilled', 'rateBy'].includes(k) || v == null || (Array.isArray(v) ? !v.length : String(v).trim() === '')) o[k] = q[k]; }); return { ...c, meta: { ...m0, ...o } }; }), dirty: true } } : null);
+        put({ ...hm, st: 'ok', by: 'Spreadsheet', sheetMiss: '', err: '', at: new Date().toISOString() }); if (ci >= 0 && ((hm.organization && !hm.organizationTe) || (hm.place && !hm.placeTe))) this.teGap(ci, hm, soft); if (key && src) this.metaGapsOne('', 0, src, hm, q => (ci >= 0 ? soft(q) : put(q))); if (_dd && ci >= 0) this.setState(x => x.gEdit ? { gEdit: { ...x.gEdit, colors: x.gEdit.colors.map((c, j) => j !== ci || !c || c.dd ? c : { ...c, dd: _dd, ddSrc: 'Spreadsheet' }) } } : null); return; }
       if (this.state.biz.ddSheet) put({ sheetMiss: tx('Not found in the design-details spreadsheet', 'డిజైన్ వివరాల స్ప్రెడ్‌షీట్‌లో దొరకలేదు') + (key ? tx(' — reading with Google Gemini.', ' — Google Gemini తో చదువుతున్నాం.') : '.') }); }
     if (!key) { put({ st: 'nokey' }); return; }
     put({ st: 'reading', err: '' });
@@ -7227,12 +7256,12 @@ msAcct() { return this.state.role === 'staff' ? String(this.state.staffMe || '')
             d: { isNew, has: !isNew, full: () => self.imgFull(cur === 0 ? g.img : (g.colors[cur] || {}).img, 'SK-M' + no + ' · ' + ((card && card.tag) || '')), img: (card && card.imgStyle) || { display: 'none' }, upFile: (cur === 0 ? g.imgFile : ((g.colors[cur] || {}).file)) || '', ...(() => { const cc = g.colors[cur] || {}, cut = (() => { const d = new Date(); d.setMonth(d.getMonth() - 6); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
                 const mt = cc.meta || {}, fname = cc.ddFile || cc.file || (cur === 0 ? g.imgFile : '') || '', setM = p => self.setState(x => { if (!x.gEdit) return null; const G = x.gEdit; return { gEdit: { ...G, colors: G.colors.map((c2, j) => j === cur ? { ...c2, meta: { ...(c2.meta || {}), ...p, edited: true, edF: { ...((c2.meta || {}).edF || {}), ...Object.fromEntries(Object.keys(p).map(k => [k, 1])) } } } : c2), dirty: true } }; });
                 const teK = { organization: 'organizationTe', place: 'placeTe' }, teAuto = mt.teAuto || {};
-                const teFill = async (k, v, force) => { const tk = teK[k], src = String(v || '').trim(); if (!tk || !src) return; if (force) self.setState({ teBusy: tk });
-                  const val = await self.toTe(k, src); if (force) self.setState({ teBusy: '' }); if (!val) { if (force) self.flash(tx('Could not translate right now. Check the internet, or type it.', 'ఇప్పుడు అనువదించలేకపోయాం. ఇంటర్నెట్ చూడండి, లేదా టైప్ చేయండి.')); return; }
+                const teFill = async (k, v, force) => { const tk = teK[k], src = String(v || '').trim(); if (!tk || !src) return; const busy = v2 => self.setState(x => ({ teBusy: { ...(x.teBusy || {}), [tk]: v2 } })), sh = self.teSheet(k, src), fresh = !!force && (!sh || String(mt[tk] || '').trim() === sh); self._teN = self._teN || {}; const turn = self._teN[tk + cur] = (self._teN[tk + cur] || 0) + 1; busy(true);
+                  const val = await self.toTe(k, src, fresh); if (self._teN[tk + cur] !== turn) return; busy(false); if (!val) { if (force) self.flash(tx('Could not translate right now. Check the internet, or type it.', 'ఇప్పుడు అనువదించలేకపోయాం. ఇంటర్నెట్ చూడండి, లేదా టైప్ చేయండి.')); return; }
                   self.setState(x => { if (!x.gEdit) return null; const G = x.gEdit; return { gEdit: { ...G, colors: G.colors.map((c2, j) => { if (j !== cur) return c2; const m2 = c2.meta || {}; if (String(m2[k] || '').trim() !== src || (!force && m2[tk] && (m2.edF || {})[tk] && !(m2.teAuto || {})[tk])) return c2; return { ...c2, meta: { ...m2, [tk]: val, teAuto: { ...(m2.teAuto || {}), [tk]: 1 } } }; }), dirty: true } }; }); };
                 // Telugu follows the English field as you type; a Telugu text you typed yourself is kept until you clear it or tap ↻
-                const autoTe = (k, v) => { const tk = teK[k]; if (!tk || (mt[tk] && (mt.edF || {})[tk] && !teAuto[tk])) return; self._teT = self._teT || {}; clearTimeout(self._teT[k]); if (!String(v || '').trim()) return setM({ [k]: v, [tk]: '', teAuto: { ...teAuto, [tk]: 1 } }); self._teT[k] = setTimeout(() => teFill(k, v), 900); };
-                const fld = (k, l, ph, area) => ({ k, l, v: mt[k] == null ? '' : String(mt[k]), ph: ph || '', area: !!area, line: !area, isTe: k === 'organizationTe' || k === 'placeTe', teBusy: s.teBusy === k, teTip: tx('Translate again from English', 'ఇంగ్లీష్ నుండి మళ్ళీ అనువదించండి'), teGo: e => { e.preventDefault(); const src = k === 'placeTe' ? 'place' : 'organization'; teFill(src, mt[src], true); }, on: e => { const v = e.target.value; setM({ [k]: v, ...(k === 'organizationTe' || k === 'placeTe' ? { teAuto: { ...teAuto, [k]: 0 } } : {}) }); autoTe(k, v); } });
+                const autoTe = (k, v) => { const tk = teK[k]; if (!tk || (mt[tk] && (mt.edF || {})[tk] && !teAuto[tk])) return; self._teT = self._teT || {}; clearTimeout(self._teT[k]); if (!String(v || '').trim()) return setM({ [k]: v, [tk]: '', teAuto: { ...teAuto, [tk]: 1 } }); self._teN = self._teN || {}; const now = self.teFast(k, v); if (now) { self._teN[tk + cur] = (self._teN[tk + cur] || 0) + 1; self.setState(x => ({ teBusy: { ...(x.teBusy || {}), [tk]: false } })); return setM({ [tk]: now, teAuto: { ...teAuto, [tk]: 1 } }); } self._teT[k] = setTimeout(() => teFill(k, v), 600); };
+                const fld = (k, l, ph, area) => ({ k, l, v: mt[k] == null ? '' : String(mt[k]), ph: ph || '', area: !!area, line: !area, isTe: k === 'organizationTe' || k === 'placeTe', teBusy: !!(s.teBusy || {})[k], teTip: (s.teBusy || {})[k] ? tx('Translating…', 'అనువదిస్తున్నాం…') : tx('Translate again from English', 'ఇంగ్లీష్ నుండి మళ్ళీ అనువదించండి'), teGo: e => { e.preventDefault(); const src = k === 'placeTe' ? 'place' : 'organization'; if (!String(mt[src] || '').trim()) return self.flash(k === 'placeTe' ? tx('Type the Place in English first.', 'ముందు ప్రదేశం ఇంగ్లీష్‌లో టైప్ చేయండి.') : tx('Type the Organization in English first.', 'ముందు సంస్థ పేరు ఇంగ్లీష్‌లో టైప్ చేయండి.')); teFill(src, mt[src], true); }, on: e => { const v = e.target.value; setM({ [k]: v, ...(k === 'organizationTe' || k === 'placeTe' ? { teAuto: { ...teAuto, [k]: 0 } } : {}) }); autoTe(k, v); } });
                 const meta = { head: tx('Design details', 'డిజైన్ వివరాలు'), sub: tx('Taken from your design-details spreadsheet, or read from the design by Gemini when it is not in the sheet; edit anything. Saved with this design for search, filters and catalogues.', 'డిజైన్ నుండి తనంతట అదే చదువుతుంది; ఏదైనా మార్చుకోవచ్చు.'),
                   reading: mt.st === 'reading', readingTx: tx('Reading the design…', 'డిజైన్ చదువుతోంది…'), err: mt.st === 'err' ? tx('Could not read: ', 'చదవలేకపోయాం: ') + (mt.err || '') : '',
                   needKey: !String(s.biz.gemKey || '').trim() && s.role !== 'staff', keyTx: tx('To fill these automatically, add your Google Gemini API key in Settings → Connections.', 'ఇవి తనంతట అదే నింపడానికి Settings → Connections లో Gemini API కీ ఇవ్వండి.'), goKey: () => self.setState(x => ({ gEdit: x.gEdit ? { ...x.gEdit, optOpen: false } : x.gEdit, section: 'settings', setTab: 'conn' })), goKeyLbl: tx('Open settings', 'సెట్టింగ్స్ తెరవండి'), keyPh: 'AIza… or AQ.…', keyVal: s.gemKeyIn || '', onKey: e => self.setState({ gemKeyIn: e.target.value }),

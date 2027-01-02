@@ -1,6 +1,6 @@
-const C = 'sk-app-v405';
+const C = 'sk-app-v406';
 const ROOT = self.registration.scope;
-const CORE = [ROOT, 'support.js?v=2027.01.01-269', 'vendor/react.production.min.js', 'vendor/react-dom.production.min.js', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/logo-en-web.webp', 'assets/logo-te-web.webp', 'assets/logo-splash.png'];
+const CORE = [ROOT, 'support.js?v=2027.01.02-270', 'vendor/react.production.min.js', 'vendor/react-dom.production.min.js', 'manifest.webmanifest', 'assets/icon-192.png', 'assets/logo-en-web.webp', 'assets/logo-te-web.webp', 'assets/logo-splash.png'];
 const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|lh3\.googleusercontent\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C && (k.indexOf('sk-app-') === 0 || k.indexOf('memento-studio-') === 0)) await caches.delete(k); await self.clients.claim(); })()));
